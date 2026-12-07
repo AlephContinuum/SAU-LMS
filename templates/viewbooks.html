@@ -1,8 +1,23 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <a href="/admin/viewbooks/new"><button class="update" style="background-color: rgb(0, 102, 255);">Add Book</button></a>
-    <div id="data">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+    </defs></svg>
+
+    <div class="ui-page-head ui-enter">
+        <div>
+            <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg>Catalogue</div>
+            <h1 class="ui-page-head__title">Books</h1>
+            <p class="ui-page-head__sub">Every title in the collection. Search, sort by any column, or add another copy of a title.</p>
+        </div>
+        <div class="ui-page-head__actions">
+            <a href="/admin/viewbooks/new"><button class="ui-btn ui-btn--primary"><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"/></svg>Add Book</button></a>
+        </div>
+    </div>
+
+    <div id="data" data-grid-name="Books">
         <div id="col-names">
             {% for col in cols %}
                 <div class="col-name">{{ col }}</div>
@@ -15,8 +30,8 @@
                     <div>{{ value }}</div>
                 {% endfor %}
                 <div class="row-action">
-                    <a href="/admin/viewbooks/addcopy/{{ row[0] }}"><button class="approve">Add Copy</button></a>
-                    <a href="/admin/viewbooks/remove/{{ row[0] }}"><button class="remove">Remove</button></a>
+                    <a href="/admin/viewbooks/addcopy/{{ row[0] }}" data-tip="Add a physical copy"><button class="update"><svg class="ui-icon" aria-hidden="true"><use href="#i-layers"/></svg>Add Copy</button></a>
+                    <a href="/admin/viewbooks/remove/{{ row[0] }}" data-tip="Remove this title"><button class="remove"><svg class="ui-icon" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button></a>
                 </div>
             </div>
         {% endfor %}

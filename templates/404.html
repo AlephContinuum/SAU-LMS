@@ -4,53 +4,106 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 Not Found - SAU Library</title>
+    <meta name="color-scheme" content="light dark">
+    <script>(function(){try{var t=localStorage.getItem('sau-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
     <link href="/static/css/admin.css" rel="stylesheet">
+    <script src="/static/js/ui.js" defer></script>
     <style>
-        .error-card {
-            max-width: 500px;
-            background: white;
-            margin: 5rem auto;
-            padding: 2.5rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .error-code {
-            font-size: 4rem;
-            font-weight: 800;
-            color: #0066ff;
-            margin-bottom: 0.5rem;
-        }
-        .error-msg {
-            font-size: 1.2rem;
-            color: #333;
-            margin-bottom: 1.5rem;
-        }
-        .error-desc {
-            color: #666;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
-        }
+        .err-eyebrow { background: var(--primary-soft); color: var(--primary-soft-text); }
+        .err-band { fill: var(--accent); }
+        .err-cheek { fill: #f9a8d4; opacity: .55; }
+        .err-glass-rim { fill: none; stroke: var(--accent); stroke-width: 6; }
+        .err-glass-lens { fill: var(--accent-soft); opacity: .55; }
+        .err-glass-handle { stroke: var(--accent-text); stroke-width: 8; stroke-linecap: round; }
+        .err-q { font-family: var(--font-display); font-weight: 700; fill: var(--text-subtle); }
+        .err-book { transform-box: fill-box; transform-origin: 50% 100%; animation: err-bob 3.2s ease-in-out infinite; }
+        .err-glass { transform-box: view-box; transform-origin: 120px 110px; animation: err-search 5s ease-in-out infinite; }
+        .err-q1 { animation: err-drift 3.6s ease-in-out infinite; }
+        .err-q2 { animation: err-drift 4.4s ease-in-out .8s infinite; }
+        .err-art.is-wiggle .err-book { animation: err-wiggle .6s var(--ease-bounce); }
+        @keyframes err-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+        @keyframes err-search { 0%, 100% { transform: rotate(-14deg) translate(0, 0); } 50% { transform: rotate(18deg) translate(-6px, 4px); } }
+        @keyframes err-drift { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-10px); opacity: 1; } }
+        @keyframes err-wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-9deg) scale(1.05); } 60% { transform: rotate(7deg); } }
+        @media (prefers-reduced-motion: reduce) { .err-book, .err-glass, .err-q1, .err-q2 { animation: none !important; } }
     </style>
 </head>
-<body style="background: #f0f2f5;">
+<body class="ui-auth">
     <div class="error-card">
+        <svg class="err-art" viewBox="0 0 240 190" role="img" aria-label="A lost book searching with a magnifying glass" tabindex="0">
+            <text class="err-q err-q1" x="22" y="58" font-size="30">?</text>
+            <text class="err-q err-q2" x="200" y="44" font-size="22">?</text>
+            <ellipse class="err-shadow" cx="112" cy="178" rx="62" ry="7"/>
+            <g class="err-book">
+                <rect class="err-pages" x="62" y="40" width="104" height="134" rx="6"/>
+                <rect class="err-cover" x="54" y="34" width="104" height="134" rx="10"/>
+                <rect class="err-spine" x="54" y="34" width="16" height="134" rx="8"/>
+                <rect class="err-band" x="54" y="140" width="104" height="10"/>
+                <circle class="err-cheek" cx="84" cy="104" r="7"/>
+                <circle class="err-cheek" cx="140" cy="104" r="7"/>
+                <circle class="err-eye" cx="96" cy="86" r="12"/>
+                <circle class="err-eye" cx="128" cy="86" r="12"/>
+                <circle class="err-pupil" data-pupil cx="96" cy="86" r="5"/>
+                <circle class="err-pupil" data-pupil cx="128" cy="86" r="5"/>
+                <ellipse class="err-mouth" cx="112" cy="114" rx="6" ry="7"/>
+            </g>
+            <g class="err-glass">
+                <line class="err-glass-handle" x1="190" y1="150" x2="214" y2="176"/>
+                <circle class="err-glass-lens" cx="172" cy="130" r="24"/>
+                <circle class="err-glass-rim" cx="172" cy="130" r="24"/>
+            </g>
+        </svg>
+        <span class="err-eyebrow">Shelf not found</span>
         <div class="error-code">404</div>
         <div class="error-msg">Page Not Found</div>
         <p class="error-desc">
             The page you are looking for does not exist or has been moved. Please check the URL and try again.
         </p>
-        <div>
+        <div class="err-actions" id="err-actions">
             {% if current_user.is_authenticated %}
                 {% if current_user.user_type == 'admin' %}
-                    <a href="/admin"><button class="approve" style="padding: 0.7rem 1.5rem; background: #0066ff;">Return to Admin Dashboard</button></a>
+                    <a href="/admin"><button class="ui-btn ui-btn--primary ui-btn--lg">Return to Admin Dashboard</button></a>
                 {% else %}
-                    <a href="/portal"><button class="approve" style="padding: 0.7rem 1.5rem; background: #0066ff;">Return to Member Portal</button></a>
+                    <a href="/portal"><button class="ui-btn ui-btn--primary ui-btn--lg">Return to Member Portal</button></a>
                 {% endif %}
             {% else %}
-                <a href="/"><button class="approve" style="padding: 0.7rem 1.5rem; background: #0066ff;">Return to Login</button></a>
+                <a href="/"><button class="ui-btn ui-btn--primary ui-btn--lg">Return to Login</button></a>
             {% endif %}
         </div>
+        <p class="err-hint ui-js-only">Psst: poke the book.</p>
     </div>
+    <script>
+    (function () {
+        try {
+            var art = document.querySelector('.err-art');
+            var pupils = art.querySelectorAll('[data-pupil]');
+            var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // eyes follow the pointer
+            if (!calm) document.addEventListener('pointermove', function (e) {
+                for (var i = 0; i < pupils.length; i++) {
+                    var r = pupils[i].getBoundingClientRect();
+                    var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+                    var a = Math.atan2(dy, dx), d = Math.min(5, Math.hypot(dx, dy) / 30);
+                    pupils[i].style.transform = 'translate(' + (Math.cos(a) * d).toFixed(2) + 'px,' + (Math.sin(a) * d).toFixed(2) + 'px)';
+                }
+            });
+            var pokes = 0, lines = ['Hey! That tickles.', 'Still looking for that page...', 'Maybe it was checked out?', 'Okay, okay, have some confetti!'];
+            function poke() {
+                art.classList.remove('is-wiggle'); void art.getBoundingClientRect(); art.classList.add('is-wiggle');
+                var msg = lines[pokes % lines.length]; pokes++;
+                if (window.UI) { UI.toast(msg, 'info'); if (pokes % lines.length === 0) UI.confetti(); }
+            }
+            art.addEventListener('click', poke);
+            art.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+            // offer "Go back" only when there is somewhere to go back to
+            if (history.length > 1) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'ui-btn ui-btn--ghost ui-btn--lg'; b.textContent = 'Go back';
+                b.addEventListener('click', function () { history.back(); });
+                document.getElementById('err-actions').appendChild(b);
+            }
+        } catch (e) {}
+    })();
+    </script>
 </body>
 </html>

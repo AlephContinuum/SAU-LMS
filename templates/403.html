@@ -4,53 +4,108 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>403 Forbidden - Access Denied</title>
+    <meta name="color-scheme" content="light dark">
+    <script>(function(){try{var t=localStorage.getItem('sau-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
     <link href="/static/css/admin.css" rel="stylesheet">
+    <script src="/static/js/ui.js" defer></script>
     <style>
-        .error-card {
-            max-width: 500px;
-            background: white;
-            margin: 5rem auto;
-            padding: 2.5rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .error-code {
-            font-size: 4rem;
-            font-weight: 800;
-            color: #DA2F2B;
-            margin-bottom: 0.5rem;
-        }
-        .error-msg {
-            font-size: 1.2rem;
-            color: #333;
-            margin-bottom: 1.5rem;
-        }
-        .error-desc {
-            color: #666;
-            margin-bottom: 2rem;
-            font-size: 0.95rem;
-        }
+        .error-code { background: linear-gradient(135deg, var(--danger), #a855f7, var(--accent)); -webkit-background-clip: text; background-clip: text; }
+        .err-eyebrow { background: var(--danger-soft); color: var(--danger-text); }
+        .err-lid { fill: var(--primary); }
+        .err-chain { fill: none; stroke: var(--text-subtle); stroke-width: 5; }
+        .err-lock-body { fill: var(--accent); }
+        .err-lock-shackle { fill: none; stroke: var(--accent-text); stroke-width: 7; stroke-linecap: round; }
+        .err-lock-hole { fill: var(--accent-text); }
+        .err-spark { fill: var(--accent); }
+        .err-book { transform-box: fill-box; transform-origin: 50% 100%; animation: err-breathe 3.6s ease-in-out infinite; }
+        .err-lock { transform-box: fill-box; transform-origin: 50% 0; animation: err-swing 2.8s ease-in-out infinite; }
+        .err-spark { transform-box: fill-box; transform-origin: center; animation: err-twinkle 2.4s ease-in-out infinite; }
+        .err-spark + .err-spark { animation-delay: 1.2s; }
+        .err-art.is-wiggle .err-lock { animation: err-rattle .5s ease-in-out; }
+        @keyframes err-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02, .98); } }
+        @keyframes err-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+        @keyframes err-twinkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+        @keyframes err-rattle { 0%, 100% { transform: none; } 20% { transform: rotate(-16deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
+        @media (prefers-reduced-motion: reduce) { .err-book, .err-lock, .err-spark { animation: none !important; } }
     </style>
 </head>
-<body style="background: #f0f2f5;">
+<body class="ui-auth">
     <div class="error-card">
+        <svg class="err-art" viewBox="0 0 240 190" role="img" aria-label="A book wrapped in a chain with a padlock" tabindex="0">
+            <path class="err-spark" d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+            <path class="err-spark" d="M206 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+            <ellipse class="err-shadow" cx="120" cy="178" rx="62" ry="7"/>
+            <g class="err-book">
+                <rect class="err-pages" x="76" y="40" width="104" height="134" rx="6"/>
+                <rect class="err-cover" x="68" y="34" width="104" height="134" rx="10"/>
+                <rect class="err-spine" x="68" y="34" width="16" height="134" rx="8"/>
+                <circle class="err-eye" cx="108" cy="78" r="11"/>
+                <circle class="err-eye" cx="140" cy="78" r="11"/>
+                <circle class="err-pupil" data-pupil cx="108" cy="80" r="5"/>
+                <circle class="err-pupil" data-pupil cx="140" cy="80" r="5"/>
+                <rect class="err-lid" x="95" y="64" width="26" height="9"/>
+                <rect class="err-lid" x="127" y="64" width="26" height="9"/>
+                <path class="err-mouth" d="M114 102h20"/>
+                <path class="err-chain" d="M60 124 Q120 112 180 124"/>
+                <path class="err-chain" d="M60 132 Q120 120 180 132" stroke-dasharray="10 6"/>
+            </g>
+            <g class="err-lock">
+                <path class="err-lock-shackle" d="M108 128v-10a12 12 0 0 1 24 0v10"/>
+                <rect class="err-lock-body" x="100" y="126" width="40" height="32" rx="7"/>
+                <circle class="err-lock-hole" cx="120" cy="139" r="4"/>
+                <rect class="err-lock-hole" x="118" y="140" width="4" height="10" rx="2"/>
+            </g>
+        </svg>
+        <span class="err-eyebrow">Restricted section</span>
         <div class="error-code">403</div>
         <div class="error-msg">Access Forbidden</div>
         <p class="error-desc">
             You do not have the required role permissions to access this page. This action has been logged for security auditing.
         </p>
-        <div>
+        <div class="err-actions" id="err-actions">
             {% if current_user.is_authenticated %}
                 {% if current_user.user_type == 'admin' %}
-                    <a href="/admin"><button class="approve" style="padding: 0.7rem 1.5rem; background: #0066ff;">Return to Admin Dashboard</button></a>
+                    <a href="/admin"><button class="ui-btn ui-btn--primary ui-btn--lg">Return to Admin Dashboard</button></a>
                 {% else %}
-                    <a href="/portal"><button class="approve" style="padding: 0.7rem 1.5rem; background: #0066ff;">Return to Member Portal</button></a>
+                    <a href="/portal"><button class="ui-btn ui-btn--primary ui-btn--lg">Return to Member Portal</button></a>
                 {% endif %}
             {% else %}
-                <a href="/"><button class="approve" style="padding: 0.7rem 1.5rem; background: #0066ff;">Return to Login</button></a>
+                <a href="/"><button class="ui-btn ui-btn--primary ui-btn--lg">Return to Login</button></a>
             {% endif %}
         </div>
+        <p class="err-hint ui-js-only">Go on, try the lock. It will not budge.</p>
     </div>
+    <script>
+    (function () {
+        try {
+            var art = document.querySelector('.err-art');
+            var pupils = art.querySelectorAll('[data-pupil]');
+            var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // eyes follow the pointer
+            if (!calm) document.addEventListener('pointermove', function (e) {
+                for (var i = 0; i < pupils.length; i++) {
+                    var r = pupils[i].getBoundingClientRect();
+                    var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+                    var a = Math.atan2(dy, dx), d = Math.min(4, Math.hypot(dx, dy) / 30);
+                    pupils[i].style.transform = 'translate(' + (Math.cos(a) * d).toFixed(2) + 'px,' + (Math.sin(a) * d).toFixed(2) + 'px)';
+                }
+            });
+            var tries = 0, lines = ['*rattle rattle* Still locked.', 'Nice try, but this shelf needs a different key.', 'The librarian is watching...', 'You are persistent. Still no.'];
+            function jiggle() {
+                art.classList.remove('is-wiggle'); void art.getBoundingClientRect(); art.classList.add('is-wiggle');
+                if (window.UI) UI.toast(lines[tries++ % lines.length], 'warning');
+            }
+            art.addEventListener('click', jiggle);
+            art.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jiggle(); } });
+            // offer "Go back" only when there is somewhere to go back to
+            if (history.length > 1) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'ui-btn ui-btn--ghost ui-btn--lg'; b.textContent = 'Go back';
+                b.addEventListener('click', function () { history.back(); });
+                document.getElementById('err-actions').appendChild(b);
+            }
+        } catch (e) {}
+    })();
+    </script>
 </body>
 </html>

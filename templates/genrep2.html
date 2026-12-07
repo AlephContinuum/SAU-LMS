@@ -1,49 +1,176 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <div style="font-size: 2rem; color: black; font-weight: bold;">Usage Pattern (Student vs Faculty)</div>
-    <div id="data">
-        <div id="col-names">
-            {% for col in cols1 %}
-                <div class="col-name">{{ col }}</div>
-            {% endfor %}
+
+    <div class="ui-page-head">
+        <div>
+            <div class="ui-eyebrow">
+                <svg class="ui-icon" style="width:15px;height:15px" aria-hidden="true"><use href="#i-pie"/></svg>
+                Reports
+            </div>
+            <h1 class="ui-page-head__title">Usage and Availability Report</h1>
+            <p class="ui-page-head__sub">How students and faculty use the collection, what faculty are still waiting for, and how many copies are on the shelf in each subject.</p>
         </div>
-        {% for row in usage %}
-            <div class="row" id="row">
-                {% for value in row %}
-                    <div>{{ value }}</div>
+    </div>
+
+    <div class="ui-js-only">
+        <div class="ui-stats rep-summary" data-stagger>
+            <div class="ui-stat ui-stat--info">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-cap"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="pick" data-rep-grid="usage" data-rep-col="2" data-rep-match="Student">0</div>
+                    <div class="ui-stat__label">Unique titles borrowed by students</div>
+                </div>
+            </div>
+            <div class="ui-stat ui-stat--violet">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="pick" data-rep-grid="usage" data-rep-col="2" data-rep-match="Faculty">0</div>
+                    <div class="ui-stat__label">Unique titles borrowed by faculty</div>
+                </div>
+            </div>
+            <div class="ui-stat ui-stat--danger">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-request"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="sum" data-rep-grid="requests" data-rep-col="3">0</div>
+                    <div class="ui-stat__label">Unfulfilled faculty requests (top 5)</div>
+                </div>
+            </div>
+            <div class="ui-stat ui-stat--success">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="ratio" data-rep-grid="subjects" data-rep-col="3" data-rep-col2="2" data-rep-fmt="pct">0</div>
+                    <div class="ui-stat__label">Of all copies are available</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="rep-section rep-tone-info" aria-labelledby="rep-usage-title">
+        <div class="rep-head">
+            <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+            <div>
+                <h2 class="rep-head__title" id="rep-usage-title">Usage Pattern (Student vs Faculty)</h2>
+                <p class="rep-head__sub">Unique titles borrowed by each member type. Bars show each group&rsquo;s share.</p>
+            </div>
+        </div>
+        <div id="data" data-grid-name="Usage Pattern (Student vs Faculty)" data-rep="usage" data-rep-bars="2%:info">
+            <div id="col-names">
+                {% for col in cols1 %}
+                    <div class="col-name">{{ col }}</div>
                 {% endfor %}
             </div>
-        {% endfor %}
-    </div>
-    <div style="font-size: 2rem; color: black; font-weight: bold;">Top Unfulfilled Faculty Requests</div>
-    <div id="data">
-        <div id="col-names">
-            {% for col in cols2 %}
-                <div class="col-name">{{ col }}</div>
+            {% for row in usage %}
+                <div class="row" id="row">
+                    {% for value in row %}
+                        <div>{{ value }}</div>
+                    {% endfor %}
+                </div>
             {% endfor %}
         </div>
-        {% for row in requests %}
-            <div class="row" id="row">
-                {% for value in row %}
-                    <div>{{ value }}</div>
+    </section>
+
+    <section class="rep-section rep-tone-danger" aria-labelledby="rep-req-title">
+        <div class="rep-head">
+            <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-request"/></svg></span>
+            <div>
+                <h2 class="rep-head__title" id="rep-req-title">Top Unfulfilled Faculty Requests</h2>
+                <p class="rep-head__sub">Pending or rejected faculty requests, most requested first.</p>
+            </div>
+        </div>
+        <div id="data" data-grid-name="Top Unfulfilled Faculty Requests" data-rep="requests" data-rep-bars="3:danger">
+            <div id="col-names">
+                {% for col in cols2 %}
+                    <div class="col-name">{{ col }}</div>
                 {% endfor %}
             </div>
-        {% endfor %}
-    </div>
-    <div style="font-size: 2rem; color: black; font-weight: bold;">Book Availability (by Subject) for Faculty</div>
-    <div id="data">
-        <div id="col-names">
-            {% for col in cols3 %}
-                <div class="col-name">{{ col }}</div>
+            {% for row in requests %}
+                <div class="row" id="row">
+                    {% for value in row %}
+                        <div>{{ value }}</div>
+                    {% endfor %}
+                </div>
             {% endfor %}
         </div>
-        {% for row in books %}
-            <div class="row" id="row">
-                {% for value in row %}
-                    <div>{{ value }}</div>
+    </section>
+
+    <section class="rep-section rep-tone-success" aria-labelledby="rep-books-title">
+        <div class="rep-head">
+            <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>
+            <div>
+                <h2 class="rep-head__title" id="rep-books-title">Book Availability (by Subject) for Faculty</h2>
+                <p class="rep-head__sub">Copies per subject. Bars show the share of copies available right now.</p>
+            </div>
+        </div>
+        <div id="data" data-grid-name="Book Availability (by Subject) for Faculty" data-rep="subjects" data-rep-bars="3/2:success">
+            <div id="col-names">
+                {% for col in cols3 %}
+                    <div class="col-name">{{ col }}</div>
                 {% endfor %}
             </div>
-        {% endfor %}
-    </div>
+            {% for row in books %}
+                <div class="row" id="row">
+                    {% for value in row %}
+                        <div>{{ value }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <script>
+    /* Report enhancer: summary tiles and inline bars computed from the rendered grid cells.
+       Decoration only; the grids above are already parsed. Cell text is never changed. */
+    (function () {
+        function num(s) { var v = parseFloat(String(s || '').replace(/[₹,\s%]/g, '')); return isFinite(v) ? v : 0; }
+        function rowsOf(g) { return g ? Array.prototype.filter.call(g.children, function (r) { return r.classList.contains('row'); }) : []; }
+        function cell(r, c) { var x = r.children[c - 1]; return x ? x.textContent.trim() : ''; }
+        function grid(key) { return document.querySelector('[data-rep="' + key + '"]'); }
+        function fmt(v, f) {
+            if (f === 'inr') return '₹' + Math.round(v).toLocaleString('en-IN');
+            if (f === 'pct') return Math.round(v) + '%';
+            return (Math.round(v * 100) / 100).toLocaleString('en-IN');
+        }
+        function run() {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-rep-agg]'), function (el) {
+                var rows = rowsOf(grid(el.getAttribute('data-rep-grid'))), agg = el.getAttribute('data-rep-agg');
+                var c = +el.getAttribute('data-rep-col') || 1, c2 = +el.getAttribute('data-rep-col2') || 0, v = 0;
+                var sum = function (col) { return rows.reduce(function (a, r) { return a + num(cell(r, col)); }, 0); };
+                if (agg === 'count') v = rows.length;
+                else if (agg === 'sum') v = sum(c);
+                else if (agg === 'pick') { var m = (el.getAttribute('data-rep-match') || '').toLowerCase(); rows.forEach(function (r) { if (cell(r, 1).toLowerCase() === m) v = num(cell(r, c)); }); }
+                else if (agg === 'ratio') { var d = sum(c2); v = d ? sum(c) / d * 100 : 0; }
+                el.textContent = fmt(v, el.getAttribute('data-rep-fmt'));
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('[data-rep-bars]'), function (g) {
+                var rows = rowsOf(g);
+                g.getAttribute('data-rep-bars').split(/\s+/).forEach(function (spec) {
+                    var m = /^(\d+)(?:\/(\d+)|(%))?(?::(\w+))?$/.exec(spec);
+                    if (!m || !rows.length) return;
+                    var c = +m[1], vals = rows.map(function (r) { return num(cell(r, c)); });
+                    var max = Math.max.apply(null, vals), total = vals.reduce(function (a, b) { return a + b; }, 0);
+                    rows.forEach(function (r, i) {
+                        var host = r.children[c - 1];
+                        if (!host || host.querySelector('.rep-bar')) return;
+                        var pct, label = null;
+                        if (m[2]) { var d = num(cell(r, +m[2])); pct = d ? vals[i] / d * 100 : 0; label = Math.round(pct) + '%'; }
+                        else if (m[3]) { pct = total ? vals[i] / total * 100 : 0; label = Math.round(pct) + '%'; }
+                        else pct = max ? vals[i] / max * 100 : 0;
+                        pct = Math.max(0, Math.min(100, pct));
+                        var bar = document.createElement('span'), fill = document.createElement('i');
+                        bar.className = 'rep-bar rep-bar--' + (m[4] || 'primary');
+                        bar.setAttribute('aria-hidden', 'true');
+                        if (label) bar.setAttribute('data-pct', label);
+                        bar.appendChild(fill); host.appendChild(bar);
+                        var w = (vals[i] > 0 ? Math.max(pct, 3) : 0) + '%';
+                        requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.width = w; }); });
+                    });
+                });
+            });
+        }
+        function safeRun() { try { run(); } catch (e) { if (window.console) console.warn('[report] enhancement skipped:', e); } }
+        // Run now, before deferred ui.js boots, so its count-up animates the computed totals instead of racing them.
+        safeRun();
+    })();
+    </script>
 {% endblock %}

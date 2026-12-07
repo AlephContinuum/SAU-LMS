@@ -1,30 +1,58 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <form method="POST" action="/admin/viewstud/update/{{ id }}">
-        <div id="login-input-container">
-            <div class="field">
-                <label for="name">Full Name</label>
-                <input value="{{ fullname }}" autofocus id="name" name="name">
-            </div>
-            <div class="field">
-                <label for="major">Major</label>
-                <input value="{{ major }}" id="major" name="major">
-            </div>
-            <div class="field">
-                <label for="dept">Department</label>
-                <input value="{{ dept }}" id="dept" name="dept">
-            </div>
-            <div class="field">
-                <label for="enrolment">Enrolment Number</label>
-                <input value="{{ enrolment }}" name="enrolment" id="enrolment">
-            </div>
-            <div class="field">
-                <label for="email">Email</label>    
-                <input value="{{ email }}" id="email" name="email" type="email">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="f-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+        <symbol id="f-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+        <symbol id="f-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+        <symbol id="f-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></symbol>
+        <symbol id="f-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+    </svg>
+
+    <div class="ui-container" style="max-width:820px">
+        <div class="ui-page-head">
+            <div style="display:flex;align-items:center;gap:1rem">
+                <div class="ui-stat__icon ui-stat--success"><svg aria-hidden="true"><use href="#i-cap"/></svg></div>
+                <div>
+                    <div class="ui-eyebrow">Student · <span class="ui-mono">{{ id }}</span></div>
+                    <h1 class="ui-page-head__title">Edit {{ fullname }}</h1>
+                    <p class="ui-page-head__sub">Keep their academic and contact details up to date.</p>
+                </div>
             </div>
         </div>
-        <button class="reject" type="submit">Submit</button>
-        <a href="\admin\viewstud"><button class="approve" type="button" type="button">Cancel</button></a>
-    </form>
+
+        <form method="POST" action="/admin/viewstud/update/{{ id }}" class="ui-form-card" style="max-width:none">
+            <div id="login-input-container" class="ui-form-grid" style="display:grid">
+                <div class="field" style="grid-column:1/-1">
+                    <label for="name">Full Name</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-user"/></svg>
+                    <input value="{{ fullname }}" autofocus id="name" name="name" placeholder="e.g. Aarav Sharma" autocomplete="off"></div>
+                </div>
+                <div class="field">
+                    <label for="major">Major</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-tag"/></svg>
+                    <input value="{{ major }}" id="major" name="major" placeholder="e.g. Data Science" autocomplete="off"></div>
+                </div>
+                <div class="field">
+                    <label for="dept">Department</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-building"/></svg>
+                    <input value="{{ dept }}" id="dept" name="dept" placeholder="e.g. Computer Science" autocomplete="off"></div>
+                </div>
+                <div class="field">
+                    <label for="enrolment">Enrolment Number</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-id"/></svg>
+                    <input value="{{ enrolment }}" name="enrolment" id="enrolment" placeholder="e.g. SAU/CS/BTECH/2024/001" autocomplete="off" spellcheck="false"></div>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-mail"/></svg>
+                    <input value="{{ email }}" id="email" name="email" type="email" placeholder="name@sau.edu" autocomplete="off"></div>
+                </div>
+            </div>
+            <div class="ui-form-actions">
+                <button class="ui-btn ui-btn--primary" type="submit">Save changes</button>
+                <a href="\admin\viewstud"><button class="ui-btn ui-btn--ghost" type="button" type="button">Cancel</button></a>
+            </div>
+        </form>
+    </div>
 {% endblock %}

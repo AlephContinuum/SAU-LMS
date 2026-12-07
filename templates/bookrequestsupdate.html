@@ -1,39 +1,74 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <div style="margin-bottom: 1.5rem;">
-        <h2 style="font-size: 1.5rem; font-weight: 600; color: #0d1e46;">Review Book Request #{{ id }}</h2>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="f-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+        <symbol id="f-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></symbol>
+        <symbol id="f-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+    </svg>
+
+    <div class="ui-container" style="max-width:820px">
+        <div class="ui-page-head">
+            <div style="display:flex;align-items:center;gap:1rem">
+                <div class="ui-stat__icon ui-stat--violet"><svg aria-hidden="true"><use href="#i-request"/></svg></div>
+                <div>
+                    <div class="ui-eyebrow">Book requests</div>
+                    <h1 class="ui-page-head__title">Review Book Request #{{ id }}</h1>
+                    <p class="ui-page-head__sub">Decide whether to acquire this title, and leave a note the member will see.</p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="/admin/bookrequests/update/{{ id }}" class="ui-form-card" style="max-width:none">
+            <div class="ui-form-grid">
+                <div class="field" style="grid-column:1/-1">
+                    <label>Requested Title</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-text"/></svg>
+                    <input type="text" value="{{ title }}" disabled aria-label="Requested Title"></div>
+                </div>
+                <div class="field">
+                    <label>Requester Member ID</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-id"/></svg>
+                    <input type="text" value="{{ requester }}" disabled aria-label="Requester Member ID"></div>
+                </div>
+                <div class="field">
+                    <label>Request Type</label>
+                    <div class="ui-input-icon"><svg aria-hidden="true"><use href="#f-tag"/></svg>
+                    <input type="text" value="{{ req_type }}" disabled aria-label="Request Type"></div>
+                </div>
+                <div class="field" style="grid-column:1/-1">
+                    <label for="status">Decision Status * <span id="decision-pill" class="ui-pill ui-pill--warning" hidden></span></label>
+                    <select id="status" name="status" required autofocus>
+                        <option value="Pending" {% if status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Acquired" {% if status == 'Acquired' %}selected{% endif %}>Acquired (Book Purchased/Added)</option>
+                        <option value="Rejected" {% if status == 'Rejected' %}selected{% endif %}>Rejected (Declined)</option>
+                    </select>
+                </div>
+                <div class="field" style="grid-column:1/-1">
+                    <label for="decision_note">Decision Note (Reason for rejection or acquisition remarks)</label>
+                    <textarea id="decision_note" name="decision_note" rows="4" placeholder="e.g., 'Budget constraint for this semester', 'Out of print', or 'New copy placed on shelf C-2'" style="resize:vertical;font-family:inherit">{{ decision_note }}</textarea>
+                    <small aria-live="polite"><span id="note-count"></span></small>
+                </div>
+            </div>
+            <div class="ui-form-actions">
+                <button class="ui-btn ui-btn--primary" type="submit">Save Decision</button>
+                <a href="/admin/bookrequests"><button class="ui-btn ui-btn--ghost" type="button">Cancel</button></a>
+            </div>
+        </form>
     </div>
-    <form method="POST" action="/admin/bookrequests/update/{{ id }}" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 600px;">
-        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
-            <div class="field">
-                <label style="color: #333;">Requested Title</label>
-                <input type="text" value="{{ title }}" disabled style="background: #f4f6f9; color: #333; border: 1px solid #ccc;">
-            </div>
-            <div class="field">
-                <label style="color: #333;">Requester Member ID</label>
-                <input type="text" value="{{ requester }}" disabled style="background: #f4f6f9; color: #333; border: 1px solid #ccc;">
-            </div>
-            <div class="field">
-                <label style="color: #333;">Request Type</label>
-                <input type="text" value="{{ req_type }}" disabled style="background: #f4f6f9; color: #333; border: 1px solid #ccc;">
-            </div>
-            <div class="field">
-                <label for="status" style="color: #333;">Decision Status *</label>
-                <select id="status" name="status" style="background: white; color: #333; border: 1px solid #ccc;" required>
-                    <option value="Pending" {% if status == 'Pending' %}selected{% endif %}>Pending</option>
-                    <option value="Acquired" {% if status == 'Acquired' %}selected{% endif %}>Acquired (Book Purchased/Added)</option>
-                    <option value="Rejected" {% if status == 'Rejected' %}selected{% endif %}>Rejected (Declined)</option>
-                </select>
-            </div>
-            <div class="field">
-                <label for="decision_note" style="color: #333;">Decision Note (Reason for rejection or acquisition remarks)</label>
-                <textarea id="decision_note" name="decision_note" rows="4" placeholder="e.g., 'Budget constraint for this semester', 'Out of print', or 'New copy placed on shelf C-2'" style="width: 100%; padding: 0.7rem; border-radius: 6px; border: 1px solid #ccc; font-size: 1rem; color: #333; font-family: inherit;">{{ decision_note }}</textarea>
-            </div>
-        </div>
-        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-            <button class="approve" type="submit" style="background-color: #0066ff;">Save Decision</button>
-            <a href="/admin/bookrequests"><button class="reject" type="button" style="background-color: #6c757d;">Cancel</button></a>
-        </div>
-    </form>
+
+    <script>
+    /* Display-only: live decision pill and note length. Never changes or blocks the form. */
+    (function () { try {
+        var s = document.getElementById('status'), p = document.getElementById('decision-pill');
+        var n = document.getElementById('decision_note'), c = document.getElementById('note-count');
+        var tone = { Pending: 'warning', Acquired: 'success', Rejected: 'danger' };
+        function upd() {
+            p.hidden = false; p.textContent = s.value; p.className = 'ui-pill ui-pill--' + (tone[s.value] || 'neutral');
+            var len = n.value.trim().length;
+            c.textContent = len ? len + ' character' + (len === 1 ? '' : 's') : 'No note yet. A short reason helps the member.';
+        }
+        s.addEventListener('change', upd); n.addEventListener('input', upd); upd();
+    } catch (e) {} })();
+    </script>
 {% endblock %}

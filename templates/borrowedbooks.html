@@ -1,18 +1,43 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-        <h2 style="font-size: 1.5rem; font-weight: 600; color: #0d1e46;">Book Circulation & Borrowing</h2>
-        <a href="/admin/borrowedbooks/new"><button class="update" style="background-color: #0066ff; padding: 0.6rem 1.2rem; font-size: 1rem;">+ Issue Book Copy</button></a>
+    <style>
+        /* Overdue loans (marked by the script below): red edge + badge drawn in CSS so cell text, search and CSV stay untouched */
+        #data .row.is-overdue { box-shadow: inset 3px 0 0 var(--danger); }
+        #data .row.is-overdue > div:nth-child(5)::after {
+            content: "Overdue"; display: inline-block; margin-left: .45rem; padding: .1rem .5rem;
+            border-radius: var(--radius-pill); background: var(--danger-soft); color: var(--danger-text);
+            font-size: .72rem; font-weight: 700; vertical-align: middle; justify-self: start;
+        }
+        /* mobile cards make the cell a label|value grid: keep the badge under the value, not the label */
+        @media (max-width: 640px) { #data .row.is-overdue > div:nth-child(5)::after { grid-column: 2; margin-left: 0; } }
+        .ui-loan-summary { display: flex; gap: .4rem; flex-wrap: wrap; }
+    </style>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+        <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+    </defs></svg>
+
+    <div class="ui-page-head ui-enter">
+        <div>
+            <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-swap"/></svg>Circulation</div>
+            <h1 class="ui-page-head__title">Book Circulation &amp; Borrowing</h1>
+            <p class="ui-page-head__sub">Every loan, newest first. Overdue loans are flagged in red; return a copy in one click.</p>
+        </div>
+        <div class="ui-page-head__actions">
+            <a href="/admin/borrowedbooks/new"><button class="ui-btn ui-btn--primary"><svg class="ui-icon" aria-hidden="true"><use href="#i-plus"/></svg>Issue Book Copy</button></a>
+        </div>
     </div>
 
     {% if error %}
-        <div style="background-color: #f8d7da; color: #721c24; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; border: 1px solid #f5c6cb; font-weight: 600;">
+        <div class="ui-alert ui-alert--error" role="alert" data-toast="error">
             {{ error }}
         </div>
     {% endif %}
 
-    <div id="data">
+    <div id="data" data-grid-name="Borrowed books">
         <div id="col-names">
             {% for col in cols %}
                 <div class="col-name">{{ col }}</div>
@@ -32,14 +57,38 @@
                 {% endfor %}
                 <div class="row-action">
                     {% if row[5] is none or row[5] == '' %}
-                        <a href="/admin/borrowedbooks/return/{{ row[0] }}" onclick="return confirm('Confirm book return for Copy {{ row[1] }}?');"><button class="approve" style="background-color: #28a745;">Return</button></a>
+                        <a href="/admin/borrowedbooks/return/{{ row[0] }}" onclick="return confirm('Confirm book return for Copy {{ row[1] }}?');" data-tip="Mark as returned"><button class="approve"><svg class="ui-icon" aria-hidden="true"><use href="#i-undo"/></svg>Return</button></a>
                     {% endif %}
-                    <a href="/admin/borrowedbooks/update/{{ row[0] }}"><button class="update">Edit</button></a>
-                    <a href="/admin/borrowedbooks/remove/{{ row[0] }}" onclick="return confirm('Delete this borrowing record?');"><button class="remove">Delete</button></a>
+                    <a href="/admin/borrowedbooks/update/{{ row[0] }}" data-tip="Edit this loan"><button class="update"><svg class="ui-icon" aria-hidden="true"><use href="#i-pen"/></svg>Edit</button></a>
+                    <a href="/admin/borrowedbooks/remove/{{ row[0] }}" onclick="return confirm('Delete this borrowing record?');" data-tip="Delete record"><button class="remove"><svg class="ui-icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button></a>
                 </div>
             </div>
         {% else %}
-            <div style="padding: 1.5rem; text-align: center; color: #666;">No circulation records found.</div>
+            <div class="ui-empty">
+                <div class="ui-empty__title">No circulation records found.</div>
+                <div class="ui-empty__text">Issue a book copy and the loan will appear here.</div>
+            </div>
         {% endfor %}
     </div>
+    <script>
+    /* Flag open loans past their due date and show a small summary in the grid toolbar. Display only. */
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+            var today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+            var open = 0, late = 0;
+            [].forEach.call(document.querySelectorAll('#data .row'), function (r) {
+                var due = (r.children[4] && r.children[4].textContent.trim()) || '', ret = (r.children[5] && r.children[5].textContent.trim()) || '';
+                if (ret !== '-') return;
+                open++;
+                if (/^\d{4}-\d{2}-\d{2}/.test(due) && due.slice(0, 10) < today) { late++; r.classList.add('is-overdue'); }
+            });
+            var bar = document.querySelector('.ui-grid-toolbar');
+            if (!bar) return;
+            var s = document.createElement('div'); s.className = 'ui-loan-summary';
+            s.innerHTML = '<span class="ui-pill ui-pill--info">' + open + ' on loan</span>' + (late ? '<span class="ui-pill ui-pill--danger ui-pill--pulse">' + late + ' overdue</span>' : '<span class="ui-pill ui-pill--success">None overdue</span>');
+            bar.insertBefore(s, bar.querySelector('.ui-grid-count'));
+        } catch (e) {}
+    });
+    </script>
 {% endblock %}

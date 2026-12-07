@@ -1,34 +1,155 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <div style="font-size: 2rem; color: black; font-weight: bold;">Underutilized Books</div>
-    <div id="data">
-        <div id="col-names">
-            {% for col in cols1 %}
-                <div class="col-name">{{ col }}</div>
-            {% endfor %}
+
+    <div class="ui-page-head">
+        <div>
+            <div class="ui-eyebrow">
+                <svg class="ui-icon" style="width:15px;height:15px" aria-hidden="true"><use href="#i-bar"/></svg>
+                Reports
+            </div>
+            <h1 class="ui-page-head__title">Collection Health Report</h1>
+            <p class="ui-page-head__sub">Spot titles that sit idle on the shelves and titles that readers are queuing for. Thresholds come from Library Policy Settings.</p>
         </div>
-        {% for row in borrows %}
-            <div class="row" id="row">
-                {% for value in row %}
-                    <div>{{ value }}</div>
+        <div class="ui-page-head__actions">
+            <a href="/admin/policy" class="ui-btn ui-btn--ghost"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Adjust thresholds</a>
+        </div>
+    </div>
+
+    <div class="ui-js-only">
+        <div class="ui-stats rep-summary" data-stagger>
+            <div class="ui-stat ui-stat--warning">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-book"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="count" data-rep-grid="under">0</div>
+                    <div class="ui-stat__label">Underutilized titles</div>
+                </div>
+            </div>
+            <div class="ui-stat ui-stat--danger">
+                <div class="ui-stat__icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M14.5 20 7 13h2.5a4.5 4.5 0 0 0 0-9"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="sum" data-rep-grid="under" data-rep-col="4" data-rep-fmt="inr">0</div>
+                    <div class="ui-stat__label">List price of idle titles</div>
+                </div>
+            </div>
+            <div class="ui-stat ui-stat--success">
+                <div class="ui-stat__icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="count" data-rep-grid="demand">0</div>
+                    <div class="ui-stat__label">High demand titles</div>
+                </div>
+            </div>
+            <div class="ui-stat ui-stat--violet">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-request"/></svg></div>
+                <div class="ui-stat__body">
+                    <div class="ui-stat__value" data-rep-agg="sum" data-rep-grid="demand" data-rep-col="5">0</div>
+                    <div class="ui-stat__label">Pending copy requests</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="rep-section rep-tone-warning" aria-labelledby="rep-under-title">
+        <div class="rep-head">
+            <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-book"/></svg></span>
+            <div>
+                <h2 class="rep-head__title" id="rep-under-title">Underutilized Books</h2>
+                <p class="rep-head__sub">Older titles borrowed less than the policy usage limit. Bars compare list price and show borrows per copy purchased.</p>
+            </div>
+        </div>
+        <div id="data" data-grid-name="Underutilized Books" data-rep="under" data-rep-bars="4:danger 6/7:warning">
+            <div id="col-names">
+                {% for col in cols1 %}
+                    <div class="col-name">{{ col }}</div>
                 {% endfor %}
             </div>
-        {% endfor %}
-    </div>
-    <div style="font-size: 2rem; color: black; font-weight: bold;">High Demand Books</div>
-    <div id="data">
-        <div id="col-names">
-            {% for col in cols2 %}
-                <div class="col-name">{{ col }}</div>
+            {% for row in borrows %}
+                <div class="row" id="row">
+                    {% for value in row %}
+                        <div>{{ value }}</div>
+                    {% endfor %}
+                </div>
             {% endfor %}
         </div>
-        {% for row in titles %}
-            <div class="row" id="row">
-                {% for value in row %}
-                    <div>{{ value }}</div>
+    </section>
+
+    <section class="rep-section rep-tone-success" aria-labelledby="rep-demand-title">
+        <div class="rep-head">
+            <span class="rep-head__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg></span>
+            <div>
+                <h2 class="rep-head__title" id="rep-demand-title">High Demand Books</h2>
+                <p class="rep-head__sub">Every copy is issued and readers have asked for more. Bars compare pending requests.</p>
+            </div>
+        </div>
+        <div id="data" data-grid-name="High Demand Books" data-rep="demand" data-rep-bars="5:success">
+            <div id="col-names">
+                {% for col in cols2 %}
+                    <div class="col-name">{{ col }}</div>
                 {% endfor %}
             </div>
-        {% endfor %}
-    </div>
+            {% for row in titles %}
+                <div class="row" id="row">
+                    {% for value in row %}
+                        <div>{{ value }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <script>
+    /* Report enhancer: summary tiles and inline bars computed from the rendered grid cells.
+       Decoration only; the grids above are already parsed. Cell text is never changed. */
+    (function () {
+        function num(s) { var v = parseFloat(String(s || '').replace(/[₹,\s%]/g, '')); return isFinite(v) ? v : 0; }
+        function rowsOf(g) { return g ? Array.prototype.filter.call(g.children, function (r) { return r.classList.contains('row'); }) : []; }
+        function cell(r, c) { var x = r.children[c - 1]; return x ? x.textContent.trim() : ''; }
+        function grid(key) { return document.querySelector('[data-rep="' + key + '"]'); }
+        function fmt(v, f) {
+            if (f === 'inr') return '₹' + Math.round(v).toLocaleString('en-IN');
+            if (f === 'pct') return Math.round(v) + '%';
+            return (Math.round(v * 100) / 100).toLocaleString('en-IN');
+        }
+        function run() {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-rep-agg]'), function (el) {
+                var rows = rowsOf(grid(el.getAttribute('data-rep-grid'))), agg = el.getAttribute('data-rep-agg');
+                var c = +el.getAttribute('data-rep-col') || 1, c2 = +el.getAttribute('data-rep-col2') || 0, v = 0;
+                var sum = function (col) { return rows.reduce(function (a, r) { return a + num(cell(r, col)); }, 0); };
+                if (agg === 'count') v = rows.length;
+                else if (agg === 'sum') v = sum(c);
+                else if (agg === 'pick') { var m = (el.getAttribute('data-rep-match') || '').toLowerCase(); rows.forEach(function (r) { if (cell(r, 1).toLowerCase() === m) v = num(cell(r, c)); }); }
+                else if (agg === 'ratio') { var d = sum(c2); v = d ? sum(c) / d * 100 : 0; }
+                el.textContent = fmt(v, el.getAttribute('data-rep-fmt'));
+            });
+            Array.prototype.forEach.call(document.querySelectorAll('[data-rep-bars]'), function (g) {
+                var rows = rowsOf(g);
+                g.getAttribute('data-rep-bars').split(/\s+/).forEach(function (spec) {
+                    var m = /^(\d+)(?:\/(\d+)|(%))?(?::(\w+))?$/.exec(spec);
+                    if (!m || !rows.length) return;
+                    var c = +m[1], vals = rows.map(function (r) { return num(cell(r, c)); });
+                    var max = Math.max.apply(null, vals), total = vals.reduce(function (a, b) { return a + b; }, 0);
+                    rows.forEach(function (r, i) {
+                        var host = r.children[c - 1];
+                        if (!host || host.querySelector('.rep-bar')) return;
+                        var pct, label = null;
+                        if (m[2]) { var d = num(cell(r, +m[2])); pct = d ? vals[i] / d * 100 : 0; label = Math.round(pct) + '%'; }
+                        else if (m[3]) { pct = total ? vals[i] / total * 100 : 0; label = Math.round(pct) + '%'; }
+                        else pct = max ? vals[i] / max * 100 : 0;
+                        pct = Math.max(0, Math.min(100, pct));
+                        var bar = document.createElement('span'), fill = document.createElement('i');
+                        bar.className = 'rep-bar rep-bar--' + (m[4] || 'primary');
+                        bar.setAttribute('aria-hidden', 'true');
+                        if (label) bar.setAttribute('data-pct', label);
+                        bar.appendChild(fill); host.appendChild(bar);
+                        var w = (vals[i] > 0 ? Math.max(pct, 3) : 0) + '%';
+                        requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.width = w; }); });
+                    });
+                });
+            });
+        }
+        function safeRun() { try { run(); } catch (e) { if (window.console) console.warn('[report] enhancement skipped:', e); } }
+        // Run now, before deferred ui.js boots, so its count-up animates the computed totals instead of racing them.
+        safeRun();
+    })();
+    </script>
 {% endblock %}
