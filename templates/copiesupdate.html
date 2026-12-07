@@ -1,19 +1,35 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <form method="POST" action="/admin/viewcopies/update/{{ id }}">
-        <div id="login-input-container">
-            <div class="field">
-                <label for="status">Status</label>
-                <select value="{{ status }}" id="status" name="status">
-                    <option disabled selected>Select Status</option>
-                    <option>Available</option>
-                    <option>Issued</option>
-                    <option>Lost</option>
-                </select>
+    <div class="ui-container" style="max-width:640px">
+        <div class="ui-page-head">
+            <div style="display:flex;align-items:center;gap:1rem">
+                <div class="ui-stat__icon ui-stat--info"><svg aria-hidden="true"><use href="#i-layers"/></svg></div>
+                <div>
+                    <div class="ui-eyebrow">Book copy · <span class="ui-mono">{{ id }}</span></div>
+                    <h1 class="ui-page-head__title">Update copy status</h1>
+                    <p class="ui-page-head__sub">Currently <span data-pill>{{ status }}</span>. Pick its new shelf status below.</p>
+                </div>
             </div>
         </div>
-        <button class="reject" type="submit">Submit</button>
-        <a href="/admin/viewcopies"><button class="approve" type="button">Cancel</button></a>
-    </form>
+
+        <form method="POST" action="/admin/viewcopies/update/{{ id }}" class="ui-form-card" style="max-width:none">
+            <div id="login-input-container">
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select value="{{ status }}" id="status" name="status" autofocus>
+                        <option disabled selected>Select Status</option>
+                        <option>Available</option>
+                        <option>Issued</option>
+                        <option>Lost</option>
+                    </select>
+                    <small><span class="ui-pill ui-pill--success">Available</span> on the shelf · <span class="ui-pill ui-pill--info">Issued</span> with a member · <span class="ui-pill ui-pill--danger">Lost</span> missing</small>
+                </div>
+            </div>
+            <div class="ui-form-actions">
+                <button class="ui-btn ui-btn--primary" type="submit">Save status</button>
+                <a href="/admin/viewcopies"><button class="ui-btn ui-btn--ghost" type="button">Cancel</button></a>
+            </div>
+        </form>
+    </div>
 {% endblock %}

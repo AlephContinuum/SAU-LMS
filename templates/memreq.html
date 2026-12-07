@@ -1,7 +1,20 @@
 {% extends "admin.html" %}
 
 {% block content %}
-    <div id="data">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    </defs></svg>
+
+    <div class="ui-page-head ui-enter">
+        <div>
+            <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-user-plus"/></svg>Members</div>
+            <h1 class="ui-page-head__title">Membership Requests</h1>
+            <p class="ui-page-head__sub">Students waiting to join the library. Approve to welcome them in, or reject the request.</p>
+        </div>
+    </div>
+
+    <div id="data" data-grid-name="Membership requests">
         <div id="col-names">
             {% for col in cols %}
                 <div class="col-name">{{ col }}</div>
@@ -14,8 +27,8 @@
                     <div>{{ value }}</div>
                 {% endfor %}
                 <div class="row-action">
-                    <a href="/admin/memreq/approve/{{ reqIDS[loop.index0] }}"><button class="approve">Approve</button></a>
-                    <a href="/admin/memreq/reject/{{ reqIDS[loop.index0] }}"><button class="reject">Reject</button></a>
+                    <a href="/admin/memreq/approve/{{ reqIDS[loop.index0] }}" data-tip="Review and approve"><button class="approve"><svg class="ui-icon" aria-hidden="true"><use href="#i-check"/></svg>Approve</button></a>
+                    <a href="/admin/memreq/reject/{{ reqIDS[loop.index0] }}" data-tip="Reject this request"><button class="reject"><svg class="ui-icon" aria-hidden="true"><use href="#i-x"/></svg>Reject</button></a>
                 </div>
             </div>
         {% endfor %}

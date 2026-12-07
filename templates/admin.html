@@ -3,34 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>Admin Dashboard - SAU Library</title>
-    <link href="/static/css/admin.css" rel="stylesheet">
+    <!-- No-flash theme: apply saved/system theme before first paint (see static/UI_GUIDE.md) -->
+    <script>(function(){try{var t=localStorage.getItem('sau-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+    <link href="/static/css/ui.css" rel="stylesheet">
+    <script src="/static/js/ui.js" defer></script>
 </head>
-<body>
-    <div id="header">
-        <div id="login-details"><strong>SAU Library</strong> | {{ username }} logged in as {{ user_type }}</div>
-        <div id="session-actions">
-            <a href="{{ url_for('logout') }}"><button id="logout">Logout</button></a>
+<body data-layout="admin">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+            <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+            <symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/></symbol>
+            <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></symbol>
+            <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></symbol>
+            <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+            <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol>
+            <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 3 4 4-4 4"/><path d="M21 7H9"/><path d="m7 21-4-4 4-4"/><path d="M3 17h12"/></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="i-request" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></symbol>
+            <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+            <symbol id="i-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-3"/></symbol>
+            <symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+            <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+        </defs>
+    </svg>
+
+    <a class="ui-skip" href="#main-content">Skip to main content</a>
+
+    <header id="header">
+        <div class="ui-header__left">
+            <span data-ui-slot="menu"></span>
+            <a class="ui-brand" href="/admin" aria-label="SAU Library, admin dashboard">
+                <span class="ui-brand__logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">Admin Console</span></span>
+            </a>
         </div>
-    </div>
+        <div class="ui-header__right">
+            <span data-ui-slot="palette" class="ui-hide-sm"></span>
+            <span data-ui-slot="theme"></span>
+            <span class="ui-header__divider" aria-hidden="true"></span>
+            <div id="login-details" class="ui-user">
+                <span class="ui-avatar" aria-hidden="true" data-initials="{{ username }}"><svg class="ui-icon" style="width:18px;height:18px"><use href="#i-users"/></svg></span>
+                <span class="ui-user__text">
+                    <span class="ui-user__greet"><span data-greeting>Welcome back</span>,</span>
+                    <span class="ui-user__name">{{ username }} <span class="ui-sr-only">logged in as</span> <span class="ui-pill ui-pill--primary ui-hide-sm">{{ user_type }}</span></span>
+                </span>
+            </div>
+            <div id="session-actions">
+                <a href="{{ url_for('logout') }}" aria-label="Log out"><button id="logout"><svg class="ui-icon" style="width:17px;height:17px" aria-hidden="true"><use href="#i-logout"/></svg><span class="ui-hide-sm">Logout</span></button></a>
+            </div>
+        </div>
+    </header>
+
     <div id="admin-container">
-        <div id="sidebar">
-            <a href="/admin"><div class="section" id="dashboard" style="background: rgba(255,255,255,0.08); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1);">Dashboard</div></a>
-            <a href="/admin/memreq"><div class="section" id="mem-req">Membership Requests</div></a>
-            <a href="/admin/viewfac"><div class="section" id="view-faculty">Faculty Members</div></a>
-            <a href="/admin/viewstud"><div class="section" id="view-student">Students</div></a>
-            <a href="/admin/viewbooks"><div class="section" id="view-books">Books</div></a>
-            <a href="/admin/viewcopies"><div class="section" id="view-copies">Book Copies</div></a>
-            <a href="/admin/borrowedbooks"><div class="section" id="borrowed-books">Borrowed Books</div></a>
-            <a href="/admin/bookrequests"><div class="section" id="book-requests">Book Requests</div></a>
-            <a href="/admin/policy"><div class="section" id="policy-settings" style="background: rgba(0, 102, 255, 0.15); font-weight: bold;">Library Policy Settings</div></a>
-            <a href="/admin/genrep"><div class="section" id="gen-rep">Generate Reports 1</div></a>
-            <a href="/admin/genrep2"><div class="section" id="gen-rep2">Generate Reports 2</div></a>
-        </div>
-        <div id="main-content">
+        <nav id="sidebar" aria-label="Admin navigation">
+            <div class="ui-nav-label">Overview</div>
+            <a href="/admin"><div class="section" id="dashboard"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"/></svg><span>Dashboard</span></div></a>
+
+            <div class="ui-nav-label">Members</div>
+            <a href="/admin/memreq"><div class="section" id="mem-req"><svg class="ui-icon" aria-hidden="true"><use href="#i-user-plus"/></svg><span>Membership Requests</span></div></a>
+            <a href="/admin/viewfac"><div class="section" id="view-faculty"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"/></svg><span>Faculty Members</span></div></a>
+            <a href="/admin/viewstud"><div class="section" id="view-student"><svg class="ui-icon" aria-hidden="true"><use href="#i-cap"/></svg><span>Students</span></div></a>
+
+            <div class="ui-nav-label">Catalogue</div>
+            <a href="/admin/viewbooks"><div class="section" id="view-books"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg><span>Books</span></div></a>
+            <a href="/admin/viewcopies"><div class="section" id="view-copies"><svg class="ui-icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Book Copies</span></div></a>
+
+            <div class="ui-nav-label">Circulation</div>
+            <a href="/admin/borrowedbooks"><div class="section" id="borrowed-books"><svg class="ui-icon" aria-hidden="true"><use href="#i-swap"/></svg><span>Borrowed Books</span></div></a>
+            <a href="/admin/bookrequests"><div class="section" id="book-requests"><svg class="ui-icon" aria-hidden="true"><use href="#i-request"/></svg><span>Book Requests</span></div></a>
+
+            <div class="ui-nav-label">Insights &amp; Settings</div>
+            <a href="/admin/policy"><div class="section" id="policy-settings"><svg class="ui-icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Library Policy Settings</span></div></a>
+            <a href="/admin/genrep"><div class="section" id="gen-rep"><svg class="ui-icon" aria-hidden="true"><use href="#i-bar"/></svg><span>Generate Reports 1</span></div></a>
+            <a href="/admin/genrep2"><div class="section" id="gen-rep2"><svg class="ui-icon" aria-hidden="true"><use href="#i-pie"/></svg><span>Generate Reports 2</span></div></a>
+
+            <div class="ui-sidebar__foot ui-js-only">Tip: press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump anywhere, <kbd>?</kbd> for shortcuts.</div>
+        </nav>
+        <main id="main-content" tabindex="-1">
             {% block content %}
             {% endblock %}
-        </div>
+        </main>
     </div>
 </body>
 </html>

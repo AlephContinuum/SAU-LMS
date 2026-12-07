@@ -3,265 +3,344 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>Member Portal - SAU Library</title>
-    <link href="/static/css/admin.css" rel="stylesheet">
+    <!-- No-flash theme: apply saved/system theme before first paint (see static/UI_GUIDE.md) -->
+    <script>(function(){try{var t=localStorage.getItem('sau-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+    <link href="/static/css/ui.css" rel="stylesheet">
+    <script src="/static/js/ui.js" defer></script>
     <style>
-        .portal-container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
+        /* Portal-only styles. Shared look lives in /static/css/ui.css. */
+        .portal-container { gap: var(--gap); }
+
+        /* hero */
+        .pt-hero {
+            position: relative; overflow: hidden; isolation: isolate;
+            display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+            padding: clamp(1.4rem, 4vw, 2.4rem);
+            border-radius: var(--radius-xl); color: #fff;
+            background:
+                radial-gradient(520px 260px at 100% 0%, rgba(245, 158, 11, .38), transparent 62%),
+                radial-gradient(420px 240px at 0% 120%, rgba(236, 72, 153, .25), transparent 60%),
+                linear-gradient(135deg, #312e81 0%, #4338ca 48%, #6d28d9 100%);
+            box-shadow: var(--shadow-lg);
+            animation: ui-pop .5s var(--ease-bounce) both;
         }
-        .portal-card {
-            background: white;
-            border-radius: 10px;
-            padding: 2rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        [data-theme="dark"] .pt-hero {
+            border: 1px solid var(--border);
+            background:
+                radial-gradient(520px 260px at 100% 0%, rgba(251, 191, 36, .18), transparent 62%),
+                radial-gradient(420px 240px at 0% 120%, rgba(236, 72, 153, .14), transparent 60%),
+                linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
         }
-        .portal-card h2 {
-            color: #0d1e46;
-            font-size: 1.4rem;
-            margin-bottom: 1.2rem;
-            border-bottom: 2px solid #eef1f6;
-            padding-bottom: 0.6rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+        .pt-hero::before {
+            content: ""; position: absolute; z-index: -1; inset: 0;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .12) 1px, transparent 0);
+            background-size: 20px 20px; mask-image: linear-gradient(90deg, transparent, #000 70%);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%);
         }
-        /* Navigation Tabs */
-        .portal-nav {
-            display: flex;
-            gap: 0.8rem;
-            border-bottom: 2px solid #dfe4f2;
-            padding-bottom: 0.5rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
+        .pt-hero__text { min-width: 0; }
+        .pt-hero__eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fde68a; }
+        .pt-hero__eyebrow svg { width: 16px; height: 16px; }
+        .pt-hero__title { margin: .35rem 0 .45rem; color: #fff; font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.35rem); line-height: 1.15; overflow-wrap: anywhere; }
+        .pt-hero__name { background: linear-gradient(90deg, #fde68a, #fbcfe8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .pt-hero__sub { max-width: 56ch; color: rgba(255, 255, 255, .86); font-size: .98rem; }
+        .pt-hero__meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+        .pt-chip {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .3rem .75rem; border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22);
+            color: #fff; font-size: .82rem; font-weight: 700;
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
         }
-        .portal-nav-item {
-            padding: 0.6rem 1.4rem;
-            border-radius: 6px;
-            font-weight: 600;
-            color: #495057;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: #e9ecef;
+        .pt-chip svg { width: 15px; height: 15px; }
+        .pt-chip kbd { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .3); color: #fff; }
+        .pt-hero__art { flex-shrink: 0; width: clamp(150px, 22vw, 220px); height: auto; overflow: visible; }
+        .pt-spine { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .35s var(--ease-bounce); }
+        .pt-hero:hover .pt-spine:nth-of-type(1) { transform: translateY(-8px) rotate(-3deg); }
+        .pt-hero:hover .pt-spine:nth-of-type(3) { transform: translateY(-12px); }
+        .pt-books { animation: ui-float 5s ease-in-out infinite; }
+        .pt-twinkle { transform-box: fill-box; transform-origin: center; animation: pt-twinkle 2.4s ease-in-out infinite; }
+        .pt-twinkle--2 { animation-delay: 1.1s; }
+        @keyframes pt-twinkle { 0%, 100% { opacity: .35; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+        @media (max-width: 640px) { .pt-hero__art { display: none; } }
+
+        /* tabs with sliding indicator (indicator added by the script below) */
+        .portal-nav { position: relative; isolation: isolate; display: flex; width: 100%; margin-bottom: 0; }
+        .portal-nav-item { position: relative; z-index: 1; flex: 1 1 auto; justify-content: center; }
+        .pt-fr { padding: .05rem .45rem; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text-muted); font-size: .68rem; font-weight: 700; transition: background var(--dur), color var(--dur); }
+        .portal-nav-item.active .pt-fr { background: rgba(255, 255, 255, .22); color: inherit; }
+        .pt-tabs-ind {
+            position: absolute; z-index: 0; top: 0; left: 0; width: 0; height: 0;
+            border-radius: 9px; background: var(--primary); pointer-events: none;
+            box-shadow: 0 6px 16px -6px rgba(67, 56, 202, .65);
+            transition: transform .5s var(--ease-bounce), width .5s var(--ease-bounce), height .3s var(--ease);
         }
-        .portal-nav-item:hover {
-            background: #dde2e6;
-            color: #0d1e46;
+        .pt-tabs-js .portal-nav-item.active { background: transparent; animation: none; }
+        .pt-tabs-js .portal-nav-item.active:not(:focus-visible) { box-shadow: none; }
+        .pt-tabs-js.is-moving .portal-nav-item.active:not(.is-target) { color: var(--text-muted); }
+        .pt-tabs-js.is-moving .portal-nav-item.active:not(.is-target) .pt-fr { background: var(--surface-3); }
+        .pt-tabs-js .portal-nav-item.is-target { color: var(--on-primary); }
+        .pt-tabs-js .portal-nav-item.is-target .pt-fr { background: rgba(255, 255, 255, .22); color: inherit; }
+        .pt-panel { display: flex; flex-direction: column; gap: var(--gap); outline: none; transition: opacity .25s var(--ease), transform .25s var(--ease); }
+        .pt-panel.is-leaving { opacity: .45; transform: translateY(6px); pointer-events: none; }
+
+        /* card heads */
+        .pt-card__head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+        .pt-card__icon { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: var(--primary-soft); color: var(--primary); transition: transform .4s var(--ease-bounce); }
+        .pt-card__icon svg { width: 24px; height: 24px; }
+        .portal-card:hover .pt-card__icon { transform: rotate(-8deg) scale(1.06); }
+        .pt-card__icon--accent { background: var(--accent-soft); color: var(--accent-text); }
+        .pt-card__icon--success { background: var(--success-soft); color: var(--success-text); }
+        .pt-card__icon--info { background: var(--info-soft); color: var(--info-text); }
+        .portal-card .pt-card__head h2 { display: block; margin: 0 0 .2rem; padding: 0; border: 0; font-family: var(--font-display); }
+        .pt-card__sub { color: var(--text-muted); font-size: .93rem; max-width: 78ch; }
+
+        /* catalogue search */
+        .pt-search { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-bottom: 1.1rem; }
+        .pt-search__box { flex: 1 1 260px; min-width: 0; }
+        .pt-search__box input { padding-top: .85rem !important; padding-bottom: .85rem !important; border-radius: var(--radius-pill) !important; font-size: 1rem !important; }
+        .pt-search button { border-radius: var(--radius-pill); }
+        .pt-search > a { display: inline-flex; }
+        .pt-results-for { flex-basis: 100%; color: var(--text-muted); font-size: .9rem; }
+        .pt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .8rem; }
+        .pt-chips__label { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-right: .2rem; }
+        .pt-chip-btn {
+            display: inline-flex; align-items: center; gap: .35rem;
+            padding: .32rem .75rem; border-radius: var(--radius-pill);
+            border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+            font-size: .82rem; font-weight: 700; cursor: pointer;
+            transition: background var(--dur), color var(--dur), border-color var(--dur), transform .2s var(--ease-bounce);
         }
-        .portal-nav-item.active {
-            background: #0066ff;
-            color: white;
+        .pt-chip-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .pt-chip-btn small { color: inherit; opacity: .7; font-size: .72rem; }
+        .pt-chip-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+        .pt-chip-btn--fun { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+        .pt-chip-btn--fun svg { width: 15px; height: 15px; transition: transform .5s var(--ease-bounce); }
+        .pt-chip-btn--fun:hover svg { transform: rotate(180deg) scale(1.15); }
+
+        /* book covers (letter + colour painted by the script) */
+        .pt-book { display: inline-flex; align-items: center; gap: .7rem; min-width: 0; }
+        .pt-book__title { font-weight: 700; color: var(--text); }
+        .pt-cover {
+            --h: 245;
+            display: grid; place-items: center; flex-shrink: 0;
+            width: 30px; height: 40px; border-radius: 3px 7px 7px 3px;
+            background: linear-gradient(140deg, hsl(var(--h) 62% 46%), hsl(calc(var(--h) + 40) 66% 36%));
+            box-shadow: inset 3px 0 0 rgba(0, 0, 0, .22), inset -1px 0 0 rgba(255, 255, 255, .18), var(--shadow-xs);
+            color: #fff; font-family: var(--font-display); font-weight: 700; font-size: .95rem;
+            transition: transform .35s var(--ease-bounce);
         }
-        .portal-form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.2rem;
-            margin-bottom: 1.2rem;
+        .pt-cover::before { content: attr(data-l); }
+        #data .row:hover .pt-cover { transform: rotate(-7deg) scale(1.1); }
+        .pt-cover--lg { width: 58px; height: 78px; font-size: 1.7rem; border-radius: 4px 10px 10px 4px; }
+        .pt-tag { display: inline-block; padding: .12rem .55rem; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+        .pt-tag:empty { display: none; }
+
+        /* availability meter: width from the rendered copy counts */
+        .pt-avail { display: inline-flex; align-items: center; gap: .55rem; }
+        .pt-avail__n { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+        .pt-meter { display: inline-block; width: 64px; height: 7px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+        .pt-meter > span {
+            display: block; height: 100%; border-radius: inherit;
+            width: calc(min(var(--a, 0), var(--t, 0)) / max(var(--t, 1), 1) * 100%);
+            background: linear-gradient(90deg, var(--success), #22c55e);
+            transform-origin: 0 50%; animation: pt-fill .9s .2s var(--ease) both;
         }
-        .portal-form-grid .field {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
+        @keyframes pt-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+        /* explicit column tracks so header and rows line up and titles get room */
+        #data[data-pt-catalogue] > #col-names, #data[data-pt-catalogue] > .row { grid-template-columns: minmax(140px, 1fr) minmax(240px, 2.2fr) minmax(140px, 1.3fr) minmax(115px, 1fr) 70px 90px minmax(125px, 1fr) minmax(125px, 1fr); }
+        #data[data-pt-loans] > #col-names, #data[data-pt-loans] > .row { grid-template-columns: 90px 90px minmax(240px, 2fr) minmax(115px, 1fr) minmax(180px, 1.3fr) minmax(115px, 1fr) minmax(110px, 1fr) minmax(120px, 1fr); }
+        #data[data-pt-requests] > #col-names, #data[data-pt-requests] > .row { grid-template-columns: 90px minmax(240px, 2fr) minmax(150px, 1.2fr) minmax(120px, 1fr) minmax(115px, 1fr) minmax(120px, 1fr) minmax(220px, 1.6fr); }
+        .pt-book__title { min-width: 0; overflow-wrap: anywhere; }
+
+        /* loans */
+        .pt-stats { margin-bottom: 0; }
+        .pt-stat-note { display: inline-flex; align-items: center; gap: .35rem; margin-top: .25rem; font-size: .74rem; font-weight: 700; color: var(--text-muted); }
+        .pt-stat-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+        .pt-stat--alert .ui-stat__icon { animation: pt-throb 1.8s ease-in-out infinite; }
+        @keyframes pt-throb { 0%, 100% { transform: none; } 50% { transform: scale(1.1) rotate(-6deg); } }
+        .pt-due[data-due]::after {
+            content: attr(data-due);
+            display: inline-block; margin-left: .45rem; padding: .08rem .5rem; vertical-align: middle;
+            border-radius: var(--radius-pill); background: var(--info-soft); color: var(--info-text);
+            font-size: .72rem; font-weight: 700; white-space: nowrap;
         }
-        .portal-form-grid label {
-            color: #333;
-            font-weight: 600;
-            font-size: 0.95rem;
+        .pt-due[data-tone="warning"]::after { background: var(--warning-soft); color: var(--warning-text); }
+        .pt-due[data-tone="danger"]::after { background: var(--danger-soft); color: var(--danger-text); }
+        #data .row.pt-row--overdue { background: color-mix(in srgb, var(--danger-soft) 70%, transparent); box-shadow: inset 4px 0 0 var(--danger); }
+        #data .row.pt-row--overdue:hover { background: var(--danger-soft); }
+        #data .row.pt-row--soon { box-shadow: inset 4px 0 0 var(--warning); }
+        #data .row.pt-row--returned .pt-book__title { color: var(--text-muted); }
+        #data .row.pt-row--returned .pt-cover { filter: grayscale(.7); opacity: .75; }
+        @media (max-width: 640px) {
+            .ui-grid-ready .row.pt-row--overdue { border-left: 4px solid var(--danger) !important; }
+            .ui-grid-ready .row.pt-row--soon { border-left: 4px solid var(--warning) !important; }
         }
-        .portal-form-grid input, .portal-form-grid select {
-            width: 100%;
-            padding: 0.7rem;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-            background: white;
-            color: #333;
-            font-size: 1rem;
+
+        /* requests */
+        .pt-req { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.75rem; align-items: start; }
+        .pt-req .portal-form-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .pt-req button[type="submit"] svg { width: 18px; height: 18px; }
+        .pt-slip {
+            position: relative; width: 290px; padding: 1.2rem 1.25rem;
+            border-radius: var(--radius-lg); background: var(--surface-2);
+            border: 2px dashed var(--border-strong);
+            transition: transform .4s var(--ease-bounce), border-color .3s, box-shadow .3s;
         }
-        .portal-btn {
-            padding: 0.75rem 1.8rem;
-            border-radius: 6px;
-            border: none;
-            background: #0066ff;
-            color: white;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
+        .pt-slip.is-ready { border-style: solid; border-color: var(--primary); box-shadow: var(--shadow-md); transform: rotate(-1.5deg); }
+        .pt-slip.is-sent { animation: pt-send .7s var(--ease) forwards; }
+        @keyframes pt-send { to { opacity: 0; transform: translateY(-40px) rotate(-6deg) scale(.95); } }
+        .pt-slip__label { margin-bottom: .9rem; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+        .pt-slip__book { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
+        .pt-slip__title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+        .pt-slip__author { margin-top: .15rem; color: var(--text-muted); font-size: .88rem; overflow-wrap: anywhere; }
+        .pt-slip .is-ph { color: var(--text-subtle); font-style: italic; }
+        .pt-slip__foot { display: flex; flex-wrap: wrap; gap: .45rem; }
+        .badge-pending::before { animation: ui-pulse 1.6s var(--ease) infinite; }
+        @media (max-width: 860px) {
+            .pt-req { grid-template-columns: 1fr; }
+            .pt-slip { display: none; width: auto; }
         }
-        .portal-btn:hover {
-            background: #0052cc;
-        }
-        .badge-pending {
-            background: #fff3cd;
-            color: #856404;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-        .badge-acquired {
-            background: #d4edda;
-            color: #155724;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-        .badge-rejected {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-        .badge-available {
-            background: #d4edda;
-            color: #155724;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-        .badge-issued {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-        .badge-returned {
-            background: #e2e3e5;
-            color: #383d41;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-        .alert-success {
-            background-color: #d4edda;
-            color: #155724;
-            padding: 1rem;
-            border-radius: 6px;
-            border: 1px solid #c3e6cb;
-            font-weight: 600;
-        }
-        .alert-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            padding: 1rem;
-            border-radius: 6px;
-            border: 1px solid #f5c6cb;
-            font-weight: 600;
-        }
-        .note-text {
-            font-style: italic;
-            color: #495057;
-            background: #f8f9fa;
-            padding: 6px 10px;
-            border-radius: 4px;
-            border-left: 3px solid #6c757d;
-        }
-        .summary-card-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .summary-card {
-            background: #f8f9fa;
-            padding: 1.2rem;
-            border-radius: 8px;
-            border: 1px solid #e9ecef;
-            text-align: center;
-        }
-        .summary-card .val {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #0d1e46;
-        }
-        .summary-card .lbl {
-            font-size: 0.85rem;
-            color: #6c757d;
-            font-weight: 600;
-            margin-top: 0.2rem;
-            text-transform: uppercase;
-        }
-        @media (max-width: 768px) {
-            .portal-container {
-                margin: 1rem auto;
-                padding: 0 1rem;
-            }
-            .portal-card {
-                padding: 1.2rem;
-            }
-            .portal-nav {
-                flex-direction: column;
-            }
+
+        /* friendly empty states + "look here" flash */
+        .pt-empty .ui-btn { margin-top: .5rem; }
+        #data .row.pt-flash { animation: pt-flash 1.1s var(--ease) 3; }
+        @keyframes pt-flash { 0%, 100% { background: transparent; } 50% { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); } }
+
+        @media (max-width: 640px) { .ui-grid-ready .row > div > * { justify-self: start; } }
+        @media (max-width: 600px) {
+            .portal-nav-item { padding: .55rem .7rem; font-size: .84rem; }
         }
     </style>
 </head>
-<body style="height: auto; min-height: 100vh;">
-    <div id="header">
-        <div id="login-details">
-            <strong>SAU Library</strong> | {{ username }} (ID: {{ member_id }}) 
-            <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; font-size: 0.9rem; margin-left: 0.5rem;">{{ user_type }}</span>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="p-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+            <symbol id="p-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+            <symbol id="p-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+            <symbol id="p-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="p-request" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></symbol>
+            <symbol id="p-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
+            <symbol id="p-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17v.5"/></symbol>
+            <symbol id="p-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M13 8c2 0 2 6-1 6h-3l4 3"/></symbol>
+            <symbol id="p-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+            <symbol id="p-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.6-2 3-2s2.5.5 3 2M15 10h3M15 13h3"/></symbol>
+            <symbol id="p-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
+            <symbol id="p-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+            <symbol id="p-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/></symbol>
+            <symbol id="p-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></symbol>
+            <symbol id="p-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+            <symbol id="p-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+        </defs>
+    </svg>
+
+    <a class="ui-skip" href="#pt-main">Skip to main content</a>
+
+    <header id="header">
+        <div class="ui-header__left">
+            <a class="ui-brand" href="/portal" aria-label="SAU Library, member portal home">
+                <span class="ui-brand__logo"><svg aria-hidden="true"><use href="#p-logo"/></svg></span>
+                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">Member Portal</span></span>
+            </a>
         </div>
-        <div id="session-actions">
-            <a href="{{ url_for('logout') }}"><button id="logout">Logout</button></a>
+        <div class="ui-header__right">
+            <span data-ui-slot="theme"></span>
+            <span class="ui-header__divider" aria-hidden="true"></span>
+            <div id="login-details" class="ui-user">
+                <span class="ui-avatar" aria-hidden="true" data-initials="{{ username }}"><svg class="ui-icon" style="width:18px;height:18px"><use href="#p-cap"/></svg></span>
+                <span class="ui-user__text">
+                    <span class="ui-user__greet">Member ID: {{ member_id }}</span>
+                    <span class="ui-user__name">{{ username }} <span class="ui-sr-only">logged in as</span> <span class="ui-pill ui-pill--primary ui-hide-sm">{{ user_type }}</span></span>
+                </span>
+            </div>
+            <div id="session-actions">
+                <a href="{{ url_for('logout') }}" aria-label="Log out"><button id="logout"><svg class="ui-icon" style="width:17px;height:17px" aria-hidden="true"><use href="#p-logout"/></svg><span class="ui-hide-sm">Logout</span></button></a>
+            </div>
         </div>
-    </div>
+    </header>
 
     <div class="portal-container">
         {% if message %}
-            <div class="alert-success">
-                {{ message }}
+            <div class="alert-success" role="status" data-toast="success">
+                <svg class="ui-icon" aria-hidden="true"><use href="#p-check"/></svg>
+                <span>{{ message }}</span>
             </div>
         {% endif %}
         {% if error %}
-            <div class="alert-error">
-                {{ error }}
+            <div class="alert-error" role="alert" data-toast="error">
+                <svg class="ui-icon" aria-hidden="true"><use href="#p-alert"/></svg>
+                <span>{{ error }}</span>
             </div>
         {% endif %}
 
+        <!-- Hero -->
+        <section class="pt-hero" aria-labelledby="pt-hero-title">
+            <div class="pt-hero__text">
+                <span class="pt-hero__eyebrow"><svg aria-hidden="true"><use href="#p-spark"/></svg>Member Portal</span>
+                <h1 id="pt-hero-title" class="pt-hero__title"><span data-greeting>Welcome back</span>, <span class="pt-hero__name">{{ username }}</span></h1>
+                <p class="pt-hero__sub">Discover your next read, keep an eye on due dates and ask the library for the books you need.</p>
+                <div class="pt-hero__meta">
+                    <span class="pt-chip"><svg aria-hidden="true"><use href="#p-id"/></svg>Member #{{ member_id }}</span>
+                    <span class="pt-chip"><svg aria-hidden="true"><use href="#p-cap"/></svg>{{ user_type }}</span>
+                    <span class="pt-chip" data-pt-today hidden><svg aria-hidden="true"><use href="#p-cal"/></svg><span></span></span>
+                    <span class="pt-chip ui-hide-sm" data-pt-keys hidden>Press <kbd>?</kbd> for shortcuts</span>
+                </div>
+            </div>
+            <svg class="pt-hero__art" viewBox="0 0 200 160" aria-hidden="true" focusable="false">
+                <circle cx="105" cy="82" r="72" fill="rgba(255,255,255,.08)"/>
+                <g class="pt-books">
+                    <rect class="pt-spine" x="38" y="42" width="26" height="94" rx="4" fill="#fbbf24"/>
+                    <rect class="pt-spine" x="68" y="28" width="22" height="108" rx="4" fill="#f472b6"/>
+                    <rect class="pt-spine" x="94" y="52" width="28" height="84" rx="4" fill="#a5b4fc"/>
+                    <rect x="130" y="40" width="20" height="98" rx="4" fill="#34d399" transform="rotate(12 140 138)"/>
+                    <path d="M43 58h16M43 64h16M73 46h12M99 68h18M99 74h18" stroke="rgba(30,27,75,.35)" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <rect x="24" y="136" width="150" height="6" rx="3" fill="rgba(255,255,255,.55)"/>
+                <path class="pt-twinkle" d="M172 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fde68a"/>
+                <path class="pt-twinkle pt-twinkle--2" d="M26 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fbcfe8"/>
+            </svg>
+        </section>
+
         <!-- Navigation Tabs -->
-        <div class="portal-nav">
-            <a href="/portal?tab=search" class="portal-nav-item {% if active_tab == 'search' %}active{% endif %}">Catalogue Search (FR-11)</a>
-            <a href="/portal?tab=loans" class="portal-nav-item {% if active_tab == 'loans' %}active{% endif %}">My Loans and Fines (FR-17)</a>
-            <a href="/portal?tab=requests" class="portal-nav-item {% if active_tab == 'requests' %}active{% endif %}">Book Requests (FR-18, FR-19)</a>
-        </div>
+        <nav class="portal-nav" aria-label="Portal sections">
+            <a href="/portal?tab=search" class="portal-nav-item {% if active_tab == 'search' %}active{% endif %}"><svg aria-hidden="true"><use href="#p-search"/></svg><span>Catalogue Search</span> <span class="pt-fr ui-hide-mobile">FR-11</span></a>
+            <a href="/portal?tab=loans" class="portal-nav-item {% if active_tab == 'loans' %}active{% endif %}"><svg aria-hidden="true"><use href="#p-clock"/></svg><span>My Loans and Fines</span> <span class="pt-fr ui-hide-mobile">FR-17</span></a>
+            <a href="/portal?tab=requests" class="portal-nav-item {% if active_tab == 'requests' %}active{% endif %}"><svg aria-hidden="true"><use href="#p-request"/></svg><span>Book Requests</span> <span class="pt-fr ui-hide-mobile">FR-18, FR-19</span></a>
+        </nav>
+
+        <main id="pt-main" class="pt-panel" tabindex="-1">
 
         <!-- TAB 1: CATALOGUE SEARCH (FR-11) -->
         {% if active_tab == 'search' %}
-        <div class="portal-card">
-            <h2>Library Catalogue Search</h2>
-            <p style="color: #666; margin-bottom: 1.2rem; font-size: 0.95rem;">
-                Search our book collection across titles, authors, subjects, and ISBNs. Real-time availability shows how many copies are currently on the shelf ready for borrowing.
-            </p>
-            <form method="GET" action="/portal" style="display: flex; gap: 0.8rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <section class="portal-card" aria-labelledby="pt-h-search">
+            <div class="pt-card__head">
+                <span class="pt-card__icon" aria-hidden="true"><svg><use href="#p-search"/></svg></span>
+                <div>
+                    <h2 id="pt-h-search">Library Catalogue Search</h2>
+                    <p class="pt-card__sub">
+                        Search our book collection across titles, authors, subjects, and ISBNs. Real-time availability shows how many copies are currently on the shelf ready for borrowing.
+                    </p>
+                </div>
+            </div>
+            <form method="GET" action="/portal" class="pt-search" role="search">
                 <input type="hidden" name="tab" value="search">
-                <input type="text" name="q" value="{{ query or '' }}" placeholder="Search by title, author, subject, or ISBN..." style="flex: 1; min-width: 250px; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid #ccc; font-size: 1rem;">
+                <div class="ui-input-icon pt-search__box">
+                    <svg aria-hidden="true"><use href="#p-search"/></svg>
+                    <input type="text" name="q" value="{{ query or '' }}" placeholder="Search by title, author, subject, or ISBN..." aria-label="Search the catalogue" autocomplete="off">
+                </div>
                 <button type="submit" class="portal-btn">Search Books</button>
                 {% if query %}
-                    <a href="/portal?tab=search"><button type="button" class="portal-btn" style="background: #6c757d;">Clear</button></a>
+                    <a href="/portal?tab=search"><button type="button" class="portal-btn">Clear</button></a>
+                    <p class="pt-results-for">Showing results for <mark>{{ query or '' }}</mark></p>
                 {% endif %}
             </form>
 
-            <div id="data">
+            <div id="data" data-grid-name="Catalogue" data-pt-catalogue>
                 <div id="col-names" style="grid-auto-columns: minmax(130px, 1fr);">
-                    <div class="col-name" style="min-width: 140px;">ISBN</div>
+                    <div class="col-name">ISBN</div>
                     <div class="col-name" style="min-width: 200px;">Title</div>
                     <div class="col-name">Author(s)</div>
                     <div class="col-name">Subject</div>
@@ -272,14 +351,14 @@
                 </div>
                 {% for b in books %}
                     <div class="row" style="grid-auto-columns: minmax(130px, 1fr);">
-                        <div style="min-width: 140px; font-family: monospace; font-size: 0.9rem;">{{ b[0] }}</div>
-                        <div style="min-width: 200px; font-weight: 700; color: #0d1e46;">{{ b[1] }}</div>
+                        <div class="ui-mono">{{ b[0] }}</div>
+                        <div style="min-width: 200px;"><span class="pt-book"><span class="pt-cover" aria-hidden="true"></span><span class="pt-book__title">{{ b[1] }}</span></span></div>
                         <div>{{ b[2] or '-' }}</div>
-                        <div>{{ b[3] }}</div>
+                        <div><span class="pt-tag">{{ b[3] }}</span></div>
                         <div>{{ b[4] or '-' }}</div>
                         <div><strong>{{ b[5] }}</strong></div>
                         <div>
-                            <strong style="color: {% if b[6] > 0 %}#28a745{% else %}#dc3545{% endif %}; font-size: 1.1rem;">{{ b[6] }}</strong>
+                            <span class="pt-avail" style="--a: {{ b[6] }}; --t: {{ b[5] }};"><strong class="pt-avail__n {% if b[6] > 0 %}ui-text-success{% else %}ui-text-danger{% endif %}">{{ b[6] }}</strong><span class="pt-meter" aria-hidden="true"><span></span></span></span>
                         </div>
                         <div>
                             {% if b[6] > 0 %}
@@ -290,38 +369,56 @@
                         </div>
                     </div>
                 {% else %}
-                    <div style="padding: 2.5rem; text-align: center; color: #888;">
-                        No books matching your search query were found in the catalogue. Try another keyword or submit an acquisition request.
+                    <div class="ui-empty pt-empty">
+                        <div class="ui-empty__title">No books found</div>
+                        <div class="ui-empty__text">No books matching your search query were found in the catalogue. Try another keyword or submit an acquisition request.</div>
+                        <a class="ui-btn ui-btn--soft ui-btn--sm" href="/portal?tab=requests">Request a book</a>
                     </div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
         {% endif %}
 
         <!-- TAB 2: MY LOANS & FINES (FR-17) -->
         {% if active_tab == 'loans' %}
-        <div class="portal-card">
-            <h2>My Active Loans and Borrowing History</h2>
-            <p style="color: #666; margin-bottom: 1.2rem; font-size: 0.95rem;">
-                Keep track of all books issued to you, check impending due dates, view calculated overdue fines, and confirm return status.
-            </p>
-
-            <div class="summary-card-container">
-                <div class="summary-card">
-                    <div class="val">{{ active_count }}</div>
-                    <div class="lbl">Currently Borrowed</div>
-                </div>
-                <div class="summary-card">
-                    <div class="val" style="color: #dc3545;">{{ overdue_count }}</div>
-                    <div class="lbl">Overdue Books</div>
-                </div>
-                <div class="summary-card">
-                    <div class="val" style="color: #e65100;">₹{{ "%.2f"|format(total_unpaid_fines|float) }}</div>
-                    <div class="lbl">Outstanding Fines</div>
+        <section class="portal-card" aria-labelledby="pt-h-loans">
+            <div class="pt-card__head">
+                <span class="pt-card__icon pt-card__icon--info" aria-hidden="true"><svg><use href="#p-clock"/></svg></span>
+                <div>
+                    <h2 id="pt-h-loans">My Active Loans and Borrowing History</h2>
+                    <p class="pt-card__sub">
+                        Keep track of all books issued to you, check impending due dates, view calculated overdue fines, and confirm return status.
+                    </p>
                 </div>
             </div>
 
-            <div id="data">
+            <div class="ui-stats pt-stats" data-stagger>
+                <div class="ui-stat ui-stat--info">
+                    <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#p-book"/></svg></div>
+                    <div class="ui-stat__body">
+                        <div class="ui-stat__value">{{ active_count }}</div>
+                        <div class="ui-stat__label">Currently Borrowed</div>
+                    </div>
+                </div>
+                <div class="ui-stat ui-stat--danger" data-pt-zero>
+                    <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#p-alert"/></svg></div>
+                    <div class="ui-stat__body">
+                        <div class="ui-stat__value">{{ overdue_count }}</div>
+                        <div class="ui-stat__label">Overdue Books</div>
+                    </div>
+                </div>
+                <div class="ui-stat ui-stat--warning" data-pt-zero>
+                    <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#p-coin"/></svg></div>
+                    <div class="ui-stat__body">
+                        <div class="ui-stat__value">₹{{ "%.2f"|format(total_unpaid_fines|float) }}</div>
+                        <div class="ui-stat__label">Outstanding Fines</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="portal-card" aria-label="Loan records">
+            <div id="data" data-grid-name="My loans" data-pt-loans>
                 <div id="col-names" style="grid-auto-columns: minmax(130px, 1fr);">
                     <div class="col-name">Loan ID</div>
                     <div class="col-name">Copy ID</div>
@@ -334,17 +431,17 @@
                 </div>
                 {% for loan in loans %}
                     <div class="row" style="grid-auto-columns: minmax(130px, 1fr);">
-                        <div>#{{ loan[0] }}</div>
-                        <div style="font-family: monospace;">{{ loan[1] }}</div>
-                        <div style="min-width: 220px; font-weight: 700; color: #0d1e46;">{{ loan[2] }}</div>
+                        <div class="ui-mono">#{{ loan[0] }}</div>
+                        <div class="ui-mono">{{ loan[1] }}</div>
+                        <div style="min-width: 220px;"><span class="pt-book"><span class="pt-cover" aria-hidden="true"></span><span class="pt-book__title">{{ loan[2] }}</span></span></div>
                         <div>{{ loan[3] }}</div>
-                        <div>{{ loan[4] }}</div>
+                        <div><span class="pt-due">{{ loan[4] }}</span></div>
                         <div>{{ loan[5] if loan[5] else '-' }}</div>
                         <div>
                             {% if loan[6] and loan[6]|float > 0 %}
-                                <strong style="color: #dc3545;">₹{{ "%.2f"|format(loan[6]|float) }}</strong>
+                                <strong class="ui-money ui-text-danger">₹{{ "%.2f"|format(loan[6]|float) }}</strong>
                             {% else %}
-                                <span style="color: #28a745;">₹0.00</span>
+                                <span class="ui-money ui-text-success">₹0.00</span>
                             {% endif %}
                         </div>
                         <div>
@@ -358,53 +455,81 @@
                         </div>
                     </div>
                 {% else %}
-                    <div style="padding: 2.5rem; text-align: center; color: #888;">
-                        You have no current or past borrowing records on file.
+                    <div class="ui-empty pt-empty">
+                        <div class="ui-empty__title">Your bookshelf is empty</div>
+                        <div class="ui-empty__text">You have no current or past borrowing records on file.</div>
+                        <a class="ui-btn ui-btn--soft ui-btn--sm" href="/portal?tab=search">Browse the catalogue</a>
                     </div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
         {% endif %}
 
         <!-- TAB 3: BOOK REQUESTS (FR-18, FR-19) -->
         {% if active_tab == 'requests' %}
         <!-- FR-18: Submit Book Request Form -->
-        <div class="portal-card">
-            <h2>Submit a Book Request</h2>
-            <p style="color: #666; margin-bottom: 1.2rem; font-size: 0.95rem;">
-                Can't find a book in the library catalogue? Submit a request for acquisition. Faculty and students can request new titles or additional copies.
-            </p>
-            <form method="POST" action="/portal/request">
-                <div class="portal-form-grid">
-                    <div class="field">
-                        <label for="title">Book Title *</label>
-                        <input type="text" id="title" name="title" required placeholder="e.g. Designing Data-Intensive Applications">
-                    </div>
-                    <div class="field">
-                        <label for="author">Author *</label>
-                        <input type="text" id="author" name="author" required placeholder="e.g. Martin Kleppmann">
-                    </div>
-                    <div class="field">
-                        <label for="request_type">Request Type *</label>
-                        <select id="request_type" name="request_type" required>
-                            <option value="New Title">New Title (Not currently in library)</option>
-                            <option value="More Copies">More Copies (High demand existing book)</option>
-                        </select>
-                    </div>
-                </div>
+        <section class="portal-card" aria-labelledby="pt-h-newreq">
+            <div class="pt-card__head">
+                <span class="pt-card__icon pt-card__icon--accent" aria-hidden="true"><svg><use href="#p-request"/></svg></span>
                 <div>
-                    <button type="submit" class="portal-btn">Submit Book Request</button>
+                    <h2 id="pt-h-newreq">Submit a Book Request</h2>
+                    <p class="pt-card__sub">
+                        Can't find a book in the library catalogue? Submit a request for acquisition. Faculty and students can request new titles or additional copies.
+                    </p>
                 </div>
-            </form>
-        </div>
+            </div>
+            <div class="pt-req">
+                <form method="POST" action="/portal/request">
+                    <div class="portal-form-grid">
+                        <div class="field">
+                            <label for="title">Book Title *</label>
+                            <input type="text" id="title" name="title" required placeholder="e.g. Designing Data-Intensive Applications">
+                        </div>
+                        <div class="field">
+                            <label for="author">Author *</label>
+                            <input type="text" id="author" name="author" required placeholder="e.g. Martin Kleppmann">
+                        </div>
+                        <div class="field">
+                            <label for="request_type">Request Type *</label>
+                            <select id="request_type" name="request_type" required>
+                                <option value="New Title">New Title (Not currently in library)</option>
+                                <option value="More Copies">More Copies (High demand existing book)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="portal-btn"><svg aria-hidden="true"><use href="#p-send"/></svg>Submit Book Request</button>
+                    </div>
+                </form>
+                <aside class="pt-slip" aria-hidden="true" hidden>
+                    <div class="pt-slip__label">Request preview</div>
+                    <div class="pt-slip__book">
+                        <span class="pt-cover pt-cover--lg"></span>
+                        <div>
+                            <div class="pt-slip__title" data-pt-slip="title"></div>
+                            <div class="pt-slip__author" data-pt-slip="author"></div>
+                        </div>
+                    </div>
+                    <div class="pt-slip__foot">
+                        <span class="badge-pending">Pending</span>
+                        <span class="ui-pill ui-pill--primary" data-pt-slip="type"></span>
+                    </div>
+                </aside>
+            </div>
+        </section>
 
         <!-- FR-19: My Requests Table -->
-        <div class="portal-card">
-            <h2>My Acquisition Requests</h2>
-            <p style="color: #666; margin-bottom: 1.2rem; font-size: 0.95rem;">
-                Track the status of all your book acquisition requests and view librarian decision remarks.
-            </p>
-            <div id="data">
+        <section class="portal-card" aria-labelledby="pt-h-myreq">
+            <div class="pt-card__head">
+                <span class="pt-card__icon pt-card__icon--success" aria-hidden="true"><svg><use href="#p-list"/></svg></span>
+                <div>
+                    <h2 id="pt-h-myreq">My Acquisition Requests</h2>
+                    <p class="pt-card__sub">
+                        Track the status of all your book acquisition requests and view librarian decision remarks.
+                    </p>
+                </div>
+            </div>
+            <div id="data" data-grid-name="My requests" data-pt-requests>
                 <div id="col-names" style="grid-auto-columns: minmax(140px, 1fr);">
                     <div class="col-name">Req ID</div>
                     <div class="col-name">Book Title</div>
@@ -416,8 +541,8 @@
                 </div>
                 {% for req in requests %}
                     <div class="row" style="grid-auto-columns: minmax(140px, 1fr);">
-                        <div>#{{ req[0] }}</div>
-                        <div style="font-weight: 600;">{{ req[1] }}</div>
+                        <div class="ui-mono">#{{ req[0] }}</div>
+                        <div><span class="pt-book"><span class="pt-cover" aria-hidden="true"></span><span class="pt-book__title">{{ req[1] }}</span></span></div>
                         <div>{{ req[2] or '-' }}</div>
                         <div>{{ req[3] }}</div>
                         <div>{{ req[4] }}</div>
@@ -436,19 +561,221 @@
                             {% if req[6] %}
                                 <div class="note-text">{{ req[6] }}</div>
                             {% else %}
-                                <span style="color: #999;">-</span>
+                                <span class="ui-muted">-</span>
                             {% endif %}
                         </div>
                     </div>
                 {% else %}
-                    <div style="padding: 2rem; text-align: center; color: #888;">
-                        You have not submitted any book acquisition requests yet. Use the form above to submit your first request.
+                    <div class="ui-empty pt-empty">
+                        <div class="ui-empty__title">No requests yet</div>
+                        <div class="ui-empty__text">You have not submitted any book acquisition requests yet. Use the form above to submit your first request.</div>
                     </div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
         {% endif %}
 
+        </main>
     </div>
+
+    <script>
+    /* Portal enhancements: purely presentational, reads only what the server already rendered.
+       Runs before the deferred ui.js; anything needing window.UI waits for DOMContentLoaded. */
+    (function () {
+        'use strict';
+        var d = document;
+        var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        function all(sel, ctx) { return Array.prototype.slice.call((ctx || d).querySelectorAll(sel)); }
+        function text(n) { return (n && n.textContent || '').replace(/\s+/g, ' ').trim(); }
+        function safe(fn) { try { fn(); } catch (e) { if (window.console) console.warn('[portal]', e); } }
+        function hue(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+        function paintCover(c, title) {
+            title = (title || '').trim();
+            c.setAttribute('data-l', title ? title.charAt(0).toUpperCase() : '?');
+            c.style.setProperty('--h', title ? hue(title.toLowerCase()) : 245);
+        }
+        function store(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+        function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+        /* book covers: letter + colour from the title */
+        safe(function () {
+            all('.pt-book').forEach(function (b) { paintCover(b.querySelector('.pt-cover'), text(b.querySelector('.pt-book__title'))); });
+        });
+
+        /* hero: today's date */
+        safe(function () {
+            var c = d.querySelector('[data-pt-today]'); if (!c) return;
+            c.lastElementChild.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+            c.hidden = false;
+        });
+
+        /* tabs: sliding indicator that glides from the last tab you were on */
+        var resetTabs = function () {};
+        safe(function () {
+            var nav = d.querySelector('.portal-nav'), active = nav && nav.querySelector('.portal-nav-item.active');
+            if (!active) return;
+            var tabs = all('.portal-nav-item', nav), panel = d.getElementById('pt-main');
+            active.setAttribute('aria-current', 'page');
+            var ind = d.createElement('span'); ind.className = 'pt-tabs-ind'; ind.setAttribute('aria-hidden', 'true');
+            nav.insertBefore(ind, nav.firstChild);
+            nav.classList.add('pt-tabs-js');
+            function place(a, instant) {
+                if (instant) ind.style.transition = 'none';
+                ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
+                ind.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
+                if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
+            }
+            var prevIdx = load('pt-last-tab'), prev = prevIdx === null ? null : tabs[+prevIdx];
+            store('pt-last-tab', String(tabs.indexOf(active)));
+            if (prev && prev !== active && !reduce) {
+                place(prev, true);
+                requestAnimationFrame(function () { requestAnimationFrame(function () { place(active); }); });
+            } else place(active, true);
+            window.addEventListener('resize', function () { place(nav.querySelector('.is-target') || active, true); });
+            if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { place(nav.querySelector('.is-target') || active, true); });
+            tabs.forEach(function (a) {
+                a.addEventListener('click', function (e) {
+                    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a === active) return;
+                    tabs.forEach(function (t) { t.classList.remove('is-target'); });
+                    nav.classList.add('is-moving'); a.classList.add('is-target'); place(a);
+                    if (panel) panel.classList.add('is-leaving');
+                    setTimeout(function () { resetTabs(); }, 4000); // navigation was cancelled (Esc/Stop): undim the panel
+                });
+            });
+            resetTabs = function () {
+                nav.classList.remove('is-moving');
+                tabs.forEach(function (t) { t.classList.remove('is-target'); });
+                if (panel) panel.classList.remove('is-leaving');
+                place(active, true);
+            };
+        });
+
+        /* loans: "all clear" / "needs attention" on the overdue + fines tiles */
+        safe(function () {
+            all('[data-pt-zero]').forEach(function (s) {
+                var n = parseFloat(text(s.querySelector('.ui-stat__value')).replace(/[^\d.\-]/g, ''));
+                if (isNaN(n)) return;
+                var note = d.createElement('span'); note.className = 'pt-stat-note';
+                if (n === 0) { s.className = s.className.replace(/ui-stat--\w+/, 'ui-stat--success'); note.textContent = 'All clear'; }
+                else { s.classList.add('pt-stat--alert'); note.textContent = 'Needs attention'; }
+                s.querySelector('.ui-stat__body').appendChild(note);
+            });
+        });
+
+        /* loans: due-date countdown chips + row highlighting, from the rendered dates and status */
+        safe(function () {
+            var today = new Date(); today.setHours(0, 0, 0, 0);
+            all('.pt-due').forEach(function (s) {
+                var row = s.closest('.row'); if (!row) return;
+                var status = text(row.lastElementChild).toLowerCase();
+                if (status === 'returned') { row.classList.add('pt-row--returned'); return; }
+                var m = text(s).match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return;
+                var days = Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - today) / 864e5), label, tone = 'info';
+                if (status === 'overdue') {
+                    var late = Math.max(1, -days);
+                    label = late + (late === 1 ? ' day' : ' days') + ' overdue'; tone = 'danger'; row.classList.add('pt-row--overdue');
+                } else if (days <= 0) { label = 'Due today'; tone = 'warning'; row.classList.add('pt-row--soon'); }
+                else if (days <= 3) { label = 'Due in ' + days + (days === 1 ? ' day' : ' days'); tone = 'warning'; row.classList.add('pt-row--soon'); }
+                else label = days + ' days left';
+                s.setAttribute('data-due', label); s.setAttribute('data-tone', tone);
+            });
+        });
+
+        /* request form: live "request slip" preview */
+        var resetSlip = function () {};
+        safe(function () {
+            var slip = d.querySelector('.pt-slip'), f = d.querySelector('form[action="/portal/request"]');
+            if (!slip || !f) return;
+            var ti = f.querySelector('#title'), au = f.querySelector('#author'), ty = f.querySelector('#request_type');
+            var cover = slip.querySelector('.pt-cover'), oT = slip.querySelector('[data-pt-slip="title"]'),
+                oA = slip.querySelector('[data-pt-slip="author"]'), oY = slip.querySelector('[data-pt-slip="type"]');
+            function upd() {
+                var t = ti.value.trim(), a = au.value.trim();
+                oT.textContent = t || 'Your book title'; oT.classList.toggle('is-ph', !t);
+                oA.textContent = a ? 'by ' + a : 'Author name'; oA.classList.toggle('is-ph', !a);
+                oY.textContent = ty.value;
+                paintCover(cover, t);
+                slip.classList.toggle('is-ready', !!(t && a));
+            }
+            f.addEventListener('input', upd); f.addEventListener('change', upd);
+            f.addEventListener('submit', function (e) {
+                if (e.defaultPrevented) return;
+                store('pt-just-requested', ti.value.replace(/\s+/g, ' ').trim());
+                if (!reduce) slip.classList.add('is-sent');
+            });
+            resetSlip = function () { slip.classList.remove('is-sent'); upd(); };
+            upd(); slip.hidden = false;
+        });
+
+        window.addEventListener('pageshow', function (e) { if (e.persisted) { resetTabs(); resetSlip(); } });
+
+        /* after ui.js has enhanced the grids */
+        d.addEventListener('DOMContentLoaded', function () {
+            var UI = window.UI;
+            if (UI) safe(function () { var k = d.querySelector('[data-pt-keys]'); if (k) k.hidden = false; });
+
+            /* catalogue: subject quick-filters + "surprise me" */
+            safe(function () {
+                var grid = d.querySelector('[data-pt-catalogue]'); if (!grid) return;
+                var rows = all('.row', grid), wrap = grid.closest('.ui-grid'), input = wrap && wrap.querySelector('[data-ui-grid-search]');
+                if (rows.length < 2 || !input) return;
+                var count = {};
+                rows.forEach(function (r) { var s = text(r.children[3]); if (s && s !== 'None') count[s] = (count[s] || 0) + 1; });
+                var subjects = Object.keys(count).sort(function (a, b) { return count[b] - count[a] || a.localeCompare(b); }).slice(0, 8);
+                var bar = d.createElement('div'); bar.className = 'pt-chips'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Quick filters');
+                var chips = [];
+                function filter(v) { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); }
+                if (subjects.length > 1) {
+                    var lab = d.createElement('span'); lab.className = 'pt-chips__label'; lab.textContent = 'Subjects'; bar.appendChild(lab);
+                    subjects.forEach(function (s) {
+                        var b = d.createElement('button'); b.type = 'button'; b.className = 'pt-chip-btn'; b.setAttribute('aria-pressed', 'false');
+                        b.appendChild(d.createTextNode(s + ' ')); var sm = d.createElement('small'); sm.textContent = count[s]; b.appendChild(sm);
+                        b.addEventListener('click', function () {
+                            var on = b.getAttribute('aria-pressed') !== 'true';
+                            chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+                            b.setAttribute('aria-pressed', String(on)); b.__pt = on ? s : null;
+                            filter(on ? s : '');
+                        });
+                        chips.push(b); bar.appendChild(b);
+                    });
+                    input.addEventListener('input', function () {
+                        chips.forEach(function (c) { if (c.getAttribute('aria-pressed') === 'true' && input.value !== c.__pt) c.setAttribute('aria-pressed', 'false'); });
+                    });
+                }
+                var inStock = rows.filter(function (r) { return r.querySelector('.badge-available'); });
+                if (inStock.length && UI) {
+                    var sur = d.createElement('button'); sur.type = 'button'; sur.className = 'pt-chip-btn pt-chip-btn--fun';
+                    sur.innerHTML = '<svg aria-hidden="true"><use href="#p-dice"/></svg>';
+                    sur.appendChild(d.createTextNode('Surprise me'));
+                    sur.addEventListener('click', function () {
+                        var pool = inStock.filter(function (r) { return !r.classList.contains('is-hidden'); });
+                        if (!pool.length) { UI.toast('No in-stock books match this filter. Clear it and try again.', 'info'); return; }
+                        var r = pool[Math.floor(Math.random() * pool.length)];
+                        r.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+                        r.classList.remove('pt-flash'); void r.offsetWidth; r.classList.add('pt-flash');
+                        var n = text(r.children[6]);
+                        UI.toast('How about “' + text(r.querySelector('.pt-book__title')) + '”? ' + n + (n === '1' ? ' copy' : ' copies') + ' on the shelf.', 'info');
+                    });
+                    bar.appendChild(sur);
+                }
+                if (bar.children.length) wrap.parentNode.insertBefore(bar, wrap);
+            });
+
+            /* requests: spotlight the request you just sent, if it is really there */
+            safe(function () {
+                var just = load('pt-just-requested'); store('pt-just-requested', null);
+                var grid = d.querySelector('[data-pt-requests]'); if (!just || !grid || !UI) return;
+                var first = grid.querySelector('.row');
+                if (!first || text(first.querySelector('.pt-book__title')) !== just) return;
+                first.classList.add('pt-flash');
+                UI.toast('Request for “' + just + '” submitted. Track its status below.', 'success');
+                setTimeout(function () {
+                    var r = first.getBoundingClientRect();
+                    if (r.top < window.innerHeight && r.bottom > 0) UI.confetti({ x: r.left + Math.min(r.width, 400) / 2, y: r.top + r.height / 2 });
+                }, 300);
+            });
+        });
+    })();
+    </script>
 </body>
 </html>

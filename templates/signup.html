@@ -4,45 +4,213 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Apply</title>
+    <meta name="color-scheme" content="light dark">
+    <script>(function(){try{var t=localStorage.getItem('sau-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
     <link href="/static/css/styles.css" rel="stylesheet">
+    <script src="/static/js/ui.js" defer></script>
+    <style>
+        /* ---- split-screen auth shell (shared look with login.html) ---- */
+        .auth-shell { max-width: 1180px; grid-template-columns: .8fr 1.2fr; gap: clamp(1.5rem, 4vw, 3rem); }
+        .auth-hero__title { font-size: clamp(1.8rem, 3.6vw, 2.7rem); }
+        .auth-steps { list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: .6rem; }
+        .auth-steps li { counter-increment: s; display: flex; align-items: center; gap: .7rem; color: rgba(255, 255, 255, .86); font-weight: 600; font-size: .95rem; }
+        .auth-steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); color: #fcd34d; font-weight: 800; }
+
+        /* animated stack of books */
+        .auth-art { max-width: 320px; }
+        .auth-art .bk { transform-box: fill-box; transform-origin: center; transition: transform .35s var(--ease-bounce); cursor: pointer; }
+        .auth-art .bk:hover, .auth-art .bk.is-pulled { transform: translateX(10px) rotate(-3deg); }
+        .auth-art .drop { animation: bk-drop .8s var(--ease-bounce) both; animation-delay: calc(var(--i, 0) * .15s + .2s); }
+        @keyframes bk-drop { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; transform: none; } }
+
+        /* card */
+        .ui-auth #login-container { max-width: 720px; }
+        .ui-auth #login-main-heading { margin-bottom: 1.25rem; padding: 0 2.5rem; }
+        .ui-auth #login-container #login-input-container { gap: 1.25rem; }
+        .su-group { border: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+        .su-group legend { width: 100%; display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+        .su-group legend::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+        /* progress + strength (built by JS) */
+        .su-progress { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; font-size: .82rem; font-weight: 700; color: var(--text-muted); }
+        .su-track { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+        .su-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), #a855f7, var(--accent)); transition: width .5s var(--ease-bounce); }
+        .su-progress.is-done { color: var(--success-text); }
+        .su-progress.is-done .su-fill { background: var(--success); }
+        .su-meter { display: flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; color: var(--text-muted); }
+        .su-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; }
+        .su-bars i { height: 5px; border-radius: 3px; background: var(--surface-3); transition: background .3s; }
+        .su-meter[data-score="1"] i:nth-child(-n+1) { background: var(--danger); }
+        .su-meter[data-score="2"] i:nth-child(-n+2) { background: var(--warning); }
+        .su-meter[data-score="3"] i:nth-child(-n+3) { background: var(--info); }
+        .su-meter[data-score="4"] i { background: var(--success); }
+        #sign-up.is-ready { animation: su-glow 1.6s ease-in-out 2; }
+        @keyframes su-glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 25%, transparent), 0 8px 18px -6px rgba(67, 56, 202, .6); } }
+
+        @media (max-width: 960px) {
+            .auth-shell { grid-template-columns: 1fr; max-width: 720px; }
+            .auth-hero { align-items: center; text-align: center; gap: .7rem; }
+            .auth-steps { display: none; }
+            .auth-art { max-width: 200px; }
+            .ui-auth #login-container { max-width: 100%; }
+        }
+    </style>
 </head>
-<body>
-    <div id="login-container">
-        <div id="login-main-heading">Apply for Student Membership</div>
-        <form method="POST" action="/signup">
-            <div id="login-input-container">
-                <div class="field">
-                    <label for="name">Full Name</label>
-                    <input autofocus id="name" name="name">
-                </div>
-                <div class="field">
-                    <label for="major">Major</label>
-                    <input id="major" name="major">
-                </div>
-                <div class="field">
-                    <label for="dept">Department</label>
-                    <input id="dept" name="dept">
-                </div>
-                <div class="field">
-                    <label for="enrolment">Enrolment Number</label>
-                    <input name="enrolment" id="enrolment">
-                </div>
-                <div class="field">
-                    <label for="email">Email</label>    
-                    <input id="email" name="email" type="email">
-                </div>
-                <div class="field">
-                    <label for="username">Username</label>
-                    <input id="username" name="username">
-                </div>
-                <div class="field">
-                    <label for="password">Password</label>
-                    <input type="password" name="password" id="password">
-                </div>
+<body class="ui-auth">
+    <div class="auth-shell">
+        <aside class="auth-hero">
+            <div class="auth-brand">
+                <span class="auth-brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+                <span>SAU Library<small>South Asian University</small></span>
             </div>
-            <button id="sign-up" type="submit">Submit</button>
-        </form>
-        <div id="redirect">Already have an account? <a href="{{ url_for('login') }}">Login</a></div>
+            <p class="auth-hero__title">Your next chapter <em>starts here.</em></p>
+            <svg class="auth-art" viewBox="0 0 300 220" aria-hidden="true" focusable="false">
+                <ellipse cx="150" cy="206" rx="120" ry="9" fill="#000" opacity=".18"/>
+                <g class="drop" style="--i:3"><g class="bk"><rect x="50" y="170" width="200" height="30" rx="6" fill="#818cf8"/><path d="M62 185h176" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g></g>
+                <g class="drop" style="--i:2"><g class="bk"><rect x="66" y="138" width="172" height="30" rx="6" fill="#f472b6"/><path d="M80 153h40" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g></g>
+                <g class="drop" style="--i:1"><g class="bk"><rect x="56" y="106" width="186" height="30" rx="6" fill="#34d399"/><path d="M200 121h28" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g></g>
+                <g class="drop" style="--i:0"><g class="bk"><rect x="74" y="74" width="160" height="30" rx="6" fill="#fbbf24"/><circle cx="96" cy="89" r="6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/></g></g>
+                <g class="float">
+                    <path d="M150 64c-14-8-32-10-48-6V14c16-4 34-2 48 6z" fill="#fff"/>
+                    <path d="M150 64c14-8 32-10 48-6V14c-16-4-34-2-48 6z" fill="#eef0ff"/>
+                    <path d="M112 28h26M112 38h26M112 48h18M162 28h26M162 38h26M162 48h18" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <path class="spark" style="--i:0" d="M40 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fcd34d"/>
+                <path class="spark" style="--i:1" d="M250 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f9a8d4"/>
+                <path class="spark" style="--i:2" d="M268 100l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#a5b4fc"/>
+            </svg>
+            <ol class="auth-steps">
+                <li>Tell us about yourself</li>
+                <li>The library reviews your application</li>
+                <li>Sign in and start borrowing</li>
+            </ol>
+        </aside>
+
+        <div id="login-container">
+            <span class="auth-theme" data-ui-slot="theme"></span>
+            <h1 id="login-main-heading">Apply for Student Membership</h1>
+            <p class="auth-eyebrow">It only takes a minute.</p>
+            <form method="POST" action="/signup">
+                <div id="login-input-container">
+                    <fieldset class="su-group">
+                        <legend>About you</legend>
+                        <div class="field">
+                            <label for="name">Full Name</label>
+                            <input autofocus id="name" name="name" autocomplete="name" placeholder="e.g. Aarav Sharma">
+                        </div>
+                        <div class="field">
+                            <label for="enrolment">Enrolment Number</label>
+                            <input name="enrolment" id="enrolment" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="field">
+                            <label for="major">Major</label>
+                            <input id="major" name="major" placeholder="e.g. Computer Science">
+                        </div>
+                        <div class="field">
+                            <label for="dept">Department</label>
+                            <input id="dept" name="dept" placeholder="e.g. Faculty of Mathematics">
+                        </div>
+                    </fieldset>
+                    <fieldset class="su-group">
+                        <legend>Your account</legend>
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+                        </div>
+                        <div class="field">
+                            <label for="username">Username</label>
+                            <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+                        </div>
+                        <div class="field">
+                            <label for="password">Password</label>
+                            <input type="password" name="password" id="password" autocomplete="new-password">
+                        </div>
+                    </fieldset>
+                </div>
+                <button id="sign-up" type="submit">Submit</button>
+            </form>
+            <div id="redirect">Already have an account? <a href="{{ url_for('login') }}">Login</a></div>
+        </div>
     </div>
+
+    <script>
+    /* Progressive enhancement only: the form posts exactly as before if any of this fails. */
+    document.addEventListener('DOMContentLoaded', function () {
+        var card = document.getElementById('login-container'),
+            form = card && card.querySelector('form'),
+            pw = document.getElementById('password'),
+            UI = window.UI, KEY = 'sau-auth-pending';
+        if (!form) return;
+        var fields = [].slice.call(form.querySelectorAll('#login-input-container input'));
+        var keep = fields.filter(function (f) { return f.type !== 'password'; });
+
+        /* 1. The server re-renders this page only when the application fails; it shows no message, so surface one
+              and put back what the user typed (never the password). */
+        try {
+            var last = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY);
+            var ref = document.referrer ? new URL(document.referrer).pathname : '';
+            if (last && last.from === '/signup' && ref === '/signup' && Date.now() - last.t < 120000) {
+                var text = 'Registration failed. Please check your details (the username may already be taken) and try again.';
+                var box = document.createElement('div');
+                box.className = 'ui-alert ui-alert--error'; box.setAttribute('role', 'alert');
+                box.innerHTML = UI ? UI.icon('error') : '';
+                var span = document.createElement('span'); span.textContent = text; box.appendChild(span);
+                form.parentNode.insertBefore(box, form);
+                if (UI) UI.toast(text, 'error');
+                keep.forEach(function (f) { if (last.v && last.v[f.name] && !f.value) f.value = last.v[f.name]; });
+                if (pw) pw.focus();
+            }
+        } catch (e) {}
+        form.addEventListener('submit', function () {
+            var v = {}; keep.forEach(function (f) { v[f.name] = f.value; });
+            try { sessionStorage.setItem(KEY, JSON.stringify({ from: location.pathname, t: Date.now(), v: v })); } catch (e) {}
+        });
+
+        /* 2. Progress bar */
+        var prog = document.createElement('div');
+        prog.className = 'su-progress';
+        prog.innerHTML = '<span class="su-track"><span class="su-fill"></span></span><span class="su-count" aria-live="polite"></span>';
+        form.insertBefore(prog, form.firstChild);
+        var fill = prog.querySelector('.su-fill'), count = prog.querySelector('.su-count'), btn = document.getElementById('sign-up'), wasDone = false;
+        function progress() {
+            var n = fields.filter(function (f) { return f.value.trim() && f.checkValidity(); }).length, done = n === fields.length;
+            fill.style.width = (n / fields.length * 100) + '%';
+            count.textContent = done ? 'All set!' : n + ' of ' + fields.length;
+            prog.classList.toggle('is-done', done);
+            if (done && !wasDone && btn) { btn.classList.remove('is-ready'); void btn.offsetWidth; btn.classList.add('is-ready'); }
+            wasDone = done;
+        }
+        form.addEventListener('input', progress);
+        progress();
+
+        /* 3. Password strength (a hint only; nothing is enforced) */
+        if (pw) {
+            var meter = document.createElement('div');
+            meter.className = 'su-meter'; meter.setAttribute('data-score', '0');
+            meter.innerHTML = '<span class="su-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="su-label" aria-live="polite"></span>';
+            (pw.closest('.field') || pw.parentNode).appendChild(meter);
+            var label = meter.querySelector('.su-label');
+            pw.addEventListener('input', function () {
+                var v = pw.value, s = 0;
+                if (v.length >= 6) s++;
+                if (v.length >= 10) s++;
+                if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
+                if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) s++;
+                if (v && !s) s = 1;
+                meter.setAttribute('data-score', String(s));
+                label.textContent = v ? ['', 'Weak', 'Fair', 'Good', 'Strong'][s] : '';
+            });
+        }
+
+        /* 4. Tap a book to nudge it */
+        var art = document.querySelector('.auth-art');
+        if (art) art.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('.bk');
+            if (!b) return;
+            b.classList.add('is-pulled');
+            setTimeout(function () { b.classList.remove('is-pulled'); }, 700);
+        });
+    });
+    </script>
 </body>
 </html>
