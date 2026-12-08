@@ -26,6 +26,7 @@
             <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
             <symbol id="i-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-3"/></symbol>
             <symbol id="i-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+            <symbol id="i-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#17131f"/><rect x="6" y="7" width="5.5" height="16" rx="2.75" fill="#7c5cff"/><rect x="13.25" y="7" width="5.5" height="10" rx="2.75" fill="#ff7a45"/><rect x="20.5" y="7" width="5.5" height="19" rx="2.75" fill="#10a99b"/></symbol>
             <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
         </defs>
     </svg>
@@ -36,8 +37,8 @@
         <div class="ui-header__left">
             <span data-ui-slot="menu"></span>
             <a class="ui-brand" href="/admin" aria-label="SAU Library, admin dashboard">
-                <span class="ui-brand__logo"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
-                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">Admin Console</span></span>
+                <span class="ui-brand__logo"><svg class="ui-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="b1" x="6" y="7" width="5.5" height="16" rx="2.75" fill="#7c5cff"/><rect class="b2" x="13.25" y="7" width="5.5" height="10" rx="2.75" fill="#ff7a45"/><rect class="b3" x="20.5" y="7" width="5.5" height="19" rx="2.75" fill="#10a99b"/></svg></span>
+                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">your library playground</span></span>
             </a>
         </div>
         <div class="ui-header__right">
@@ -45,10 +46,10 @@
             <span data-ui-slot="theme"></span>
             <span class="ui-header__divider" aria-hidden="true"></span>
             <div id="login-details" class="ui-user">
-                <span class="ui-avatar" aria-hidden="true" data-initials="{{ username }}"><svg class="ui-icon" style="width:18px;height:18px"><use href="#i-users"/></svg></span>
+                <span class="ui-avatar" aria-hidden="true" data-initials="{{ username }}"><svg class="ui-icon" style="width:18px;height:18px" focusable="false"><use href="#i-users"/></svg></span>
                 <span class="ui-user__text">
                     <span class="ui-user__greet"><span data-greeting>Welcome back</span>,</span>
-                    <span class="ui-user__name">{{ username }} <span class="ui-sr-only">logged in as</span> <span class="ui-pill ui-pill--primary ui-hide-sm">{{ user_type }}</span></span>
+                    <span class="ui-user__name">{{ username }} <span class="ui-sr-only">logged in as</span> <span class="ui-chip ui-chip--grape ui-hide-sm">{{ user_type }}</span></span>
                 </span>
             </div>
             <div id="session-actions">
@@ -80,7 +81,7 @@
             <a href="/admin/genrep"><div class="section" id="gen-rep"><svg class="ui-icon" aria-hidden="true"><use href="#i-bar"/></svg><span>Generate Reports 1</span></div></a>
             <a href="/admin/genrep2"><div class="section" id="gen-rep2"><svg class="ui-icon" aria-hidden="true"><use href="#i-pie"/></svg><span>Generate Reports 2</span></div></a>
 
-            <div class="ui-sidebar__foot ui-js-only">Tip: press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump anywhere, <kbd>?</kbd> for shortcuts.</div>
+            <div class="ui-sidebar__foot ui-js-only"><span class="ui-eyebrow">Tip</span><br>Press <kbd>Ctrl</kbd> <kbd>K</kbd> to jump anywhere, <kbd>?</kbd> for shortcuts and <kbd>T</kbd> for night mode.</div>
         </nav>
         <main id="main-content" tabindex="-1">
             {% block content %}

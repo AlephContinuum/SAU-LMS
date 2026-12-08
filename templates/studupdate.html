@@ -10,18 +10,15 @@
     </svg>
 
     <div class="ui-container" style="max-width:820px">
-        <div class="ui-page-head">
-            <div style="display:flex;align-items:center;gap:1rem">
-                <div class="ui-stat__icon ui-stat--success"><svg aria-hidden="true"><use href="#i-cap"/></svg></div>
+        <form method="POST" action="/admin/viewstud/update/{{ id }}" class="ui-form-card pg-form ui-col--lagoon" style="max-width:none">
+            <header class="pg-form__head">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-cap"/></svg></div>
                 <div>
                     <div class="ui-eyebrow">Student · <span class="ui-mono">{{ id }}</span></div>
                     <h1 class="ui-page-head__title">Edit {{ fullname }}</h1>
                     <p class="ui-page-head__sub">Keep their academic and contact details up to date.</p>
                 </div>
-            </div>
-        </div>
-
-        <form method="POST" action="/admin/viewstud/update/{{ id }}" class="ui-form-card" style="max-width:none">
+            </header>
             <div id="login-input-container" class="ui-form-grid" style="display:grid">
                 <div class="field" style="grid-column:1/-1">
                     <label for="name">Full Name</label>
@@ -51,7 +48,7 @@
             </div>
             <div class="ui-form-actions">
                 <button class="ui-btn ui-btn--primary" type="submit">Save changes</button>
-                <a href="\admin\viewstud"><button class="ui-btn ui-btn--ghost" type="button" type="button">Cancel</button></a>
+                <a href="\admin\viewstud"><button class="ui-btn ui-btn--outline" type="button" type="button">Cancel</button></a>
             </div>
         </form>
     </div>

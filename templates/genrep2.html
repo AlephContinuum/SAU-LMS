@@ -2,13 +2,13 @@
 
 {% block content %}
 
-    <div class="ui-page-head">
+    <div class="ui-page-head ui-col--ocean">
         <div>
             <div class="ui-eyebrow">
                 <svg class="ui-icon" style="width:15px;height:15px" aria-hidden="true"><use href="#i-pie"/></svg>
                 Reports
             </div>
-            <h1 class="ui-page-head__title">Usage and Availability Report</h1>
+            <h1 class="ui-page-head__title">Usage and <span class="ui-gradient-text">Availability</span> Report</h1>
             <p class="ui-page-head__sub">How students and faculty use the collection, what faculty are still waiting for, and how many copies are on the shelf in each subject.</p>
         </div>
     </div>
@@ -46,12 +46,16 @@
         </div>
     </div>
 
-    <section class="rep-section rep-tone-info" aria-labelledby="rep-usage-title">
+    <section class="rep-section rep-panel rep-tone-info ui-col--ocean" aria-labelledby="rep-usage-title">
         <div class="rep-head">
             <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
             <div>
                 <h2 class="rep-head__title" id="rep-usage-title">Usage Pattern (Student vs Faculty)</h2>
                 <p class="rep-head__sub">Unique titles borrowed by each member type. Bars show each group&rsquo;s share.</p>
+            </div>
+            <div class="rep-chips ui-js-only">
+                <span class="ui-chip rep-count"><b data-rep-agg="count" data-rep-grid="usage">0</b> listed</span>
+                <span class="ui-chip ui-chip--ocean"><i aria-hidden="true"></i>Share bar</span>
             </div>
         </div>
         <div id="data" data-grid-name="Usage Pattern (Student vs Faculty)" data-rep="usage" data-rep-bars="2%:info">
@@ -70,12 +74,16 @@
         </div>
     </section>
 
-    <section class="rep-section rep-tone-danger" aria-labelledby="rep-req-title">
+    <section class="rep-section rep-panel rep-tone-danger ui-col--bubble" aria-labelledby="rep-req-title">
         <div class="rep-head">
             <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-request"/></svg></span>
             <div>
                 <h2 class="rep-head__title" id="rep-req-title">Top Unfulfilled Faculty Requests</h2>
                 <p class="rep-head__sub">Pending or rejected faculty requests, most requested first.</p>
+            </div>
+            <div class="rep-chips ui-js-only">
+                <span class="ui-chip rep-count"><b data-rep-agg="count" data-rep-grid="requests">0</b> listed</span>
+                <span class="ui-chip ui-chip--bubble"><i aria-hidden="true"></i>Requests bar</span>
             </div>
         </div>
         <div id="data" data-grid-name="Top Unfulfilled Faculty Requests" data-rep="requests" data-rep-bars="3:danger">
@@ -94,12 +102,16 @@
         </div>
     </section>
 
-    <section class="rep-section rep-tone-success" aria-labelledby="rep-books-title">
+    <section class="rep-section rep-panel rep-tone-success ui-col--lagoon" aria-labelledby="rep-books-title">
         <div class="rep-head">
             <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-layers"/></svg></span>
             <div>
                 <h2 class="rep-head__title" id="rep-books-title">Book Availability (by Subject) for Faculty</h2>
                 <p class="rep-head__sub">Copies per subject. Bars show the share of copies available right now.</p>
+            </div>
+            <div class="rep-chips ui-js-only">
+                <span class="ui-chip rep-count"><b data-rep-agg="count" data-rep-grid="subjects">0</b> listed</span>
+                <span class="ui-chip ui-chip--lagoon"><i aria-hidden="true"></i>Available share</span>
             </div>
         </div>
         <div id="data" data-grid-name="Book Availability (by Subject) for Faculty" data-rep="subjects" data-rep-bars="3/2:success">

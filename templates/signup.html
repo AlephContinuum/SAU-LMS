@@ -9,81 +9,80 @@
     <link href="/static/css/styles.css" rel="stylesheet">
     <script src="/static/js/ui.js" defer></script>
     <style>
-        /* ---- split-screen auth shell (shared look with login.html) ---- */
-        .auth-shell { max-width: 1180px; grid-template-columns: .8fr 1.2fr; gap: clamp(1.5rem, 4vw, 3rem); }
-        .auth-hero__title { font-size: clamp(1.8rem, 3.6vw, 2.7rem); }
-        .auth-steps { list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: .6rem; }
-        .auth-steps li { counter-increment: s; display: flex; align-items: center; gap: .7rem; color: rgba(255, 255, 255, .86); font-weight: 600; font-size: .95rem; }
-        .auth-steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); color: #fcd34d; font-weight: 800; }
+        .auth-shell { max-width: 1180px; grid-template-columns: .85fr 1.15fr; gap: clamp(1.5rem, 4vw, 3rem); }
+        .auth-hero__title { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+        .kb { max-width: 400px; }
 
-        /* animated stack of books */
-        .auth-art { max-width: 320px; }
-        .auth-art .bk { transform-box: fill-box; transform-origin: center; transition: transform .35s var(--ease-bounce); cursor: pointer; }
-        .auth-art .bk:hover, .auth-art .bk.is-pulled { transform: translateX(10px) rotate(-3deg); }
-        .auth-art .drop { animation: bk-drop .8s var(--ease-bounce) both; animation-delay: calc(var(--i, 0) * .15s + .2s); }
-        @keyframes bk-drop { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; transform: none; } }
-
-        /* card */
+        /* application sticker card */
         .ui-auth #login-container { max-width: 720px; }
         .ui-auth #login-main-heading { margin-bottom: 1.25rem; padding: 0 2.5rem; }
         .ui-auth #login-container #login-input-container { gap: 1.25rem; }
         .su-group { border: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-        .su-group legend { width: 100%; display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-        .su-group legend::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+        .su-group legend { width: 100%; display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); }
+        .su-group legend::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--col, var(--grape)); }
+        .su-group legend::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+        /* accent pill that presses in */
+        #sign-up { --btn-press: var(--violet-ink); background: var(--violet); color: var(--on-primary); padding: .8rem 1rem; font-size: 1rem; }
+        #sign-up:hover { background: var(--primary-hover); box-shadow: 0 4px 0 var(--btn-press), 0 10px 24px -10px var(--violet); }
+        [data-theme="dark"] #sign-up { --btn-press: #6d4aff; }
 
         /* progress + strength (built by JS) */
-        .su-progress { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; font-size: .82rem; font-weight: 700; color: var(--text-muted); }
-        .su-track { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
-        .su-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), #a855f7, var(--accent)); transition: width .5s var(--ease-bounce); }
+        .su-progress { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; font-size: .82rem; font-weight: 700; color: var(--ink-mute); }
+        .su-track { flex: 1; height: 10px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+        .su-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--grape), var(--bubble), var(--tangerine)); transition: width .5s var(--ease-spring); }
         .su-progress.is-done { color: var(--success-text); }
-        .su-progress.is-done .su-fill { background: var(--success); }
-        .su-meter { display: flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; color: var(--text-muted); }
+        .su-progress.is-done .su-fill { background: var(--done); }
+        .su-meter { display: flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; color: var(--ink-mute); }
         .su-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; }
         .su-bars i { height: 5px; border-radius: 3px; background: var(--surface-3); transition: background .3s; }
         .su-meter[data-score="1"] i:nth-child(-n+1) { background: var(--danger); }
-        .su-meter[data-score="2"] i:nth-child(-n+2) { background: var(--warning); }
-        .su-meter[data-score="3"] i:nth-child(-n+3) { background: var(--info); }
-        .su-meter[data-score="4"] i { background: var(--success); }
+        .su-meter[data-score="2"] i:nth-child(-n+2) { background: var(--sunny); }
+        .su-meter[data-score="3"] i:nth-child(-n+3) { background: var(--ocean); }
+        .su-meter[data-score="4"] i { background: var(--done); }
         #sign-up.is-ready { animation: su-glow 1.6s ease-in-out 2; }
-        @keyframes su-glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 25%, transparent), 0 8px 18px -6px rgba(67, 56, 202, .6); } }
+        @keyframes su-glow { 50% { box-shadow: 0 3px 0 var(--btn-press), 0 0 0 6px color-mix(in srgb, var(--violet) 25%, transparent); } }
 
         @media (max-width: 960px) {
             .auth-shell { grid-template-columns: 1fr; max-width: 720px; }
-            .auth-hero { align-items: center; text-align: center; gap: .7rem; }
-            .auth-steps { display: none; }
-            .auth-art { max-width: 200px; }
+            .auth-hero { align-items: center; text-align: center; gap: .8rem; }
+            .auth-hero .ui-chip { align-self: center; }
+            .auth-hero__lead { display: none; }
+            .kb { margin-inline: auto; width: 100%; transform: none; }
             .ui-auth #login-container { max-width: 100%; }
         }
+        @media (max-width: 560px) { .kb { display: none; } .ui-auth #login-main-heading { padding: 0 2.25rem; } }
     </style>
 </head>
-<body class="ui-auth">
+<body class="ui-auth" data-particles>
     <div class="auth-shell">
         <aside class="auth-hero">
-            <div class="auth-brand">
-                <span class="auth-brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
-                <span>SAU Library<small>South Asian University</small></span>
+            <div class="ui-brand">
+                <span class="ui-brand__logo" aria-hidden="true"><svg class="ui-logo" viewBox="0 0 32 32" focusable="false"><rect width="32" height="32" rx="10" fill="#17131f"/><rect class="b1" x="6" y="7" width="5.5" height="16" rx="2.75" fill="#7c5cff"/><rect class="b2" x="13.25" y="7" width="5.5" height="10" rx="2.75" fill="#ff7a45"/><rect class="b3" x="20.5" y="7" width="5.5" height="19" rx="2.75" fill="#10a99b"/></svg></span>
+                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">South Asian University</span></span>
             </div>
-            <p class="auth-hero__title">Your next chapter <em>starts here.</em></p>
-            <svg class="auth-art" viewBox="0 0 300 220" aria-hidden="true" focusable="false">
-                <ellipse cx="150" cy="206" rx="120" ry="9" fill="#000" opacity=".18"/>
-                <g class="drop" style="--i:3"><g class="bk"><rect x="50" y="170" width="200" height="30" rx="6" fill="#818cf8"/><path d="M62 185h176" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g></g>
-                <g class="drop" style="--i:2"><g class="bk"><rect x="66" y="138" width="172" height="30" rx="6" fill="#f472b6"/><path d="M80 153h40" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g></g>
-                <g class="drop" style="--i:1"><g class="bk"><rect x="56" y="106" width="186" height="30" rx="6" fill="#34d399"/><path d="M200 121h28" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g></g>
-                <g class="drop" style="--i:0"><g class="bk"><rect x="74" y="74" width="160" height="30" rx="6" fill="#fbbf24"/><circle cx="96" cy="89" r="6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/></g></g>
-                <g class="float">
-                    <path d="M150 64c-14-8-32-10-48-6V14c16-4 34-2 48 6z" fill="#fff"/>
-                    <path d="M150 64c14-8 32-10 48-6V14c-16-4-34-2-48 6z" fill="#eef0ff"/>
-                    <path d="M112 28h26M112 38h26M112 48h18M162 28h26M162 38h26M162 48h18" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round"/>
-                </g>
-                <path class="spark" style="--i:0" d="M40 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fcd34d"/>
-                <path class="spark" style="--i:1" d="M250 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f9a8d4"/>
-                <path class="spark" style="--i:2" d="M268 100l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#a5b4fc"/>
-            </svg>
-            <ol class="auth-steps">
-                <li>Tell us about yourself</li>
-                <li>The library reviews your application</li>
-                <li>Sign in and start borrowing</li>
-            </ol>
+            <span class="ui-chip ui-chip--lagoon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Student membership</span>
+            <p class="auth-hero__title">Your next chapter<br><span class="ui-gradient-text">starts here.</span></p>
+            <p class="auth-hero__lead">Tell us about yourself, the library reviews your application, then sign in and start borrowing.</p>
+            <div class="kb" aria-hidden="true">
+                <span class="kb__glow"></span>
+                <div class="kb__board">
+                    <div class="kb__col ui-col--grape">
+                        <p class="kb__head"><i></i>Apply</p>
+                        <span class="kb__card" style="--i:0;--c:0;--k:0"><b></b>About you</span>
+                        <span class="kb__card" style="--i:1;--c:0;--k:1"><b></b>Your account</span>
+                    </div>
+                    <div class="kb__col ui-col--tangerine">
+                        <p class="kb__head"><i></i>In review</p>
+                        <span class="kb__card" style="--i:2;--c:1;--k:0"><b></b>Library checks</span>
+                    </div>
+                    <div class="kb__col ui-col--lagoon">
+                        <p class="kb__head"><i></i>Borrow</p>
+                        <span class="kb__card" style="--i:3;--c:2;--k:0"><s>&#10003;</s>Sign in</span>
+                        <span class="kb__card" style="--i:4;--c:2;--k:1"><s>&#10003;</s>First book</span>
+                    </div>
+                </div>
+                <span class="kb__badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Takes a minute</span>
+            </div>
         </aside>
 
         <div id="login-container">
@@ -92,7 +91,7 @@
             <p class="auth-eyebrow">It only takes a minute.</p>
             <form method="POST" action="/signup">
                 <div id="login-input-container">
-                    <fieldset class="su-group">
+                    <fieldset class="su-group ui-col--grape">
                         <legend>About you</legend>
                         <div class="field">
                             <label for="name">Full Name</label>
@@ -111,7 +110,7 @@
                             <input id="dept" name="dept" placeholder="e.g. Faculty of Mathematics">
                         </div>
                     </fieldset>
-                    <fieldset class="su-group">
+                    <fieldset class="su-group ui-col--lagoon">
                         <legend>Your account</legend>
                         <div class="field">
                             <label for="email">Email</label>
@@ -202,14 +201,16 @@
             });
         }
 
-        /* 4. Tap a book to nudge it */
-        var art = document.querySelector('.auth-art');
-        if (art) art.addEventListener('click', function (e) {
-            var b = e.target.closest && e.target.closest('.bk');
-            if (!b) return;
-            b.classList.add('is-pulled');
-            setTimeout(function () { b.classList.remove('is-pulled'); }, 700);
-        });
+        /* 4. Mini-kanban: gentle parallax toward the pointer (off under reduced motion) */
+        var art = document.querySelector('.kb'), hero = document.querySelector('.auth-hero');
+        if (art && hero && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            hero.addEventListener('pointermove', function (e) {
+                var r = hero.getBoundingClientRect();
+                art.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+                art.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+            });
+            hero.addEventListener('pointerleave', function () { art.style.setProperty('--px', 0); art.style.setProperty('--py', 0); });
+        }
     });
     </script>
 </body>

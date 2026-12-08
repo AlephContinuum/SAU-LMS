@@ -2,13 +2,13 @@
 
 {% block content %}
 
-    <div class="ui-page-head">
+    <div class="ui-page-head ui-col--lagoon">
         <div>
             <div class="ui-eyebrow">
                 <svg class="ui-icon" style="width:15px;height:15px" aria-hidden="true"><use href="#i-bar"/></svg>
                 Reports
             </div>
-            <h1 class="ui-page-head__title">Collection Health Report</h1>
+            <h1 class="ui-page-head__title">Collection <span class="ui-gradient-text">Health</span> Report</h1>
             <p class="ui-page-head__sub">Spot titles that sit idle on the shelves and titles that readers are queuing for. Thresholds come from Library Policy Settings.</p>
         </div>
         <div class="ui-page-head__actions">
@@ -49,12 +49,17 @@
         </div>
     </div>
 
-    <section class="rep-section rep-tone-warning" aria-labelledby="rep-under-title">
+    <section class="rep-section rep-panel rep-tone-warning ui-col--sunny" aria-labelledby="rep-under-title">
         <div class="rep-head">
             <span class="rep-head__icon" aria-hidden="true"><svg><use href="#i-book"/></svg></span>
             <div>
                 <h2 class="rep-head__title" id="rep-under-title">Underutilized Books</h2>
                 <p class="rep-head__sub">Older titles borrowed less than the policy usage limit. Bars compare list price and show borrows per copy purchased.</p>
+            </div>
+            <div class="rep-chips ui-js-only">
+                <span class="ui-chip rep-count"><b data-rep-agg="count" data-rep-grid="under">0</b> listed</span>
+                <span class="ui-chip ui-chip--bubble"><i aria-hidden="true"></i>Price bar</span>
+                <span class="ui-chip ui-chip--sunny"><i aria-hidden="true"></i>Borrows per copy</span>
             </div>
         </div>
         <div id="data" data-grid-name="Underutilized Books" data-rep="under" data-rep-bars="4:danger 6/7:warning">
@@ -73,12 +78,16 @@
         </div>
     </section>
 
-    <section class="rep-section rep-tone-success" aria-labelledby="rep-demand-title">
+    <section class="rep-section rep-panel rep-tone-success ui-col--lagoon" aria-labelledby="rep-demand-title">
         <div class="rep-head">
             <span class="rep-head__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg></span>
             <div>
                 <h2 class="rep-head__title" id="rep-demand-title">High Demand Books</h2>
                 <p class="rep-head__sub">Every copy is issued and readers have asked for more. Bars compare pending requests.</p>
+            </div>
+            <div class="rep-chips ui-js-only">
+                <span class="ui-chip rep-count"><b data-rep-agg="count" data-rep-grid="demand">0</b> listed</span>
+                <span class="ui-chip ui-chip--lagoon"><i aria-hidden="true"></i>Pending requests bar</span>
             </div>
         </div>
         <div id="data" data-grid-name="High Demand Books" data-rep="demand" data-rep-bars="5:success">

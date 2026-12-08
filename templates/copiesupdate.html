@@ -2,18 +2,15 @@
 
 {% block content %}
     <div class="ui-container" style="max-width:640px">
-        <div class="ui-page-head">
-            <div style="display:flex;align-items:center;gap:1rem">
-                <div class="ui-stat__icon ui-stat--info"><svg aria-hidden="true"><use href="#i-layers"/></svg></div>
+        <form method="POST" action="/admin/viewcopies/update/{{ id }}" class="ui-form-card pg-form ui-col--grape" style="max-width:none">
+            <header class="pg-form__head">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></div>
                 <div>
                     <div class="ui-eyebrow">Book copy · <span class="ui-mono">{{ id }}</span></div>
                     <h1 class="ui-page-head__title">Update copy status</h1>
                     <p class="ui-page-head__sub">Currently <span data-pill>{{ status }}</span>. Pick its new shelf status below.</p>
                 </div>
-            </div>
-        </div>
-
-        <form method="POST" action="/admin/viewcopies/update/{{ id }}" class="ui-form-card" style="max-width:none">
+            </header>
             <div id="login-input-container">
                 <div class="field">
                     <label for="status">Status</label>
@@ -28,7 +25,7 @@
             </div>
             <div class="ui-form-actions">
                 <button class="ui-btn ui-btn--primary" type="submit">Save status</button>
-                <a href="/admin/viewcopies"><button class="ui-btn ui-btn--ghost" type="button">Cancel</button></a>
+                <a href="/admin/viewcopies"><button class="ui-btn ui-btn--outline" type="button">Cancel</button></a>
             </div>
         </form>
     </div>

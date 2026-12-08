@@ -6,14 +6,14 @@
         <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
     </defs></svg>
 
-    <div class="ui-page-head ui-enter">
+    <div class="ui-page-head ui-col--bubble ui-enter">
         <div>
             <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-request"/></svg>Circulation</div>
-            <h1 class="ui-page-head__title">Book Acquisition Requests</h1>
+            <h1 class="ui-page-head__title">Book <span class="ui-gradient-text">Acquisition</span> Requests</h1>
             <p class="ui-page-head__sub">Titles members have asked the library to buy. Filter by status and record a decision.</p>
         </div>
     </div>
-    <div id="data" data-grid-name="Book requests" data-chips="Pending Acquired Rejected">
+    <div id="data" data-grid-name="Book requests" data-chips="Pending Acquired Rejected" data-board-fields="Author|Request Type|Request Date|Decision Note">
         <div id="col-names">
             {% for col in cols %}
                 <div class="col-name">{{ col }}</div>

@@ -10,25 +10,21 @@
     </svg>
 
     <div class="ui-container" style="max-width:820px">
-        <div class="ui-page-head">
-            <div style="display:flex;align-items:center;gap:1rem">
-                <div class="ui-stat__icon" style="--tone:var(--primary);--tone-soft:var(--primary-soft)"><svg aria-hidden="true"><use href="#i-swap"/></svg></div>
+        <form method="POST" action="/admin/borrowedbooks/new" class="ui-form-card pg-form ui-col--tangerine" style="max-width:none">
+            <header class="pg-form__head">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-swap"/></svg></div>
                 <div>
                     <div class="ui-eyebrow">Circulation</div>
                     <h1 class="ui-page-head__title">Issue Book Copy</h1>
                     <p class="ui-page-head__sub">Lend an available copy to a student or faculty member.</p>
                 </div>
-            </div>
-        </div>
-
-        {% if error %}
-            <div class="ui-alert ui-alert--error" role="alert" data-toast="error">
-                <svg aria-hidden="true"><use href="#f-alert"/></svg>
-                <div>{{ error }}</div>
-            </div>
-        {% endif %}
-
-        <form method="POST" action="/admin/borrowedbooks/new" class="ui-form-card" style="max-width:none">
+            </header>
+            {% if error %}
+                <div class="ui-alert ui-alert--error" role="alert" data-toast="error">
+                    <svg aria-hidden="true"><use href="#f-alert"/></svg>
+                    <div>{{ error }}</div>
+                </div>
+            {% endif %}
             <div class="ui-form-grid">
                 <div class="field">
                     <label for="copy">Copy ID *</label>
@@ -66,7 +62,7 @@
             </div>
             <div class="ui-form-actions">
                 <button class="ui-btn ui-btn--primary" type="submit">Confirm Issue Book</button>
-                <a href="/admin/borrowedbooks"><button class="ui-btn ui-btn--ghost" type="button">Cancel</button></a>
+                <a href="/admin/borrowedbooks"><button class="ui-btn ui-btn--outline" type="button">Cancel</button></a>
             </div>
         </form>
     </div>

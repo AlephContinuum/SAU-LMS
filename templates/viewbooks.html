@@ -6,10 +6,10 @@
         <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
     </defs></svg>
 
-    <div class="ui-page-head ui-enter">
+    <div class="ui-page-head ui-col--grape ui-enter">
         <div>
             <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg>Catalogue</div>
-            <h1 class="ui-page-head__title">Books</h1>
+            <h1 class="ui-page-head__title">The <span class="ui-gradient-text">Books</span> shelf</h1>
             <p class="ui-page-head__sub">Every title in the collection. Search, sort by any column, or add another copy of a title.</p>
         </div>
         <div class="ui-page-head__actions">
@@ -36,4 +36,22 @@
             </div>
         {% endfor %}
     </div>
+    <script>
+    /* Subject cell becomes an identity-colour chip (same colour for the same subject everywhere; text unchanged). Display only. */
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            var g = document.getElementById('data');
+            if (!g || !window.UI || !UI.avatarColor) return;
+            var heads = [].map.call(g.querySelectorAll('#col-names > .col-name'), function (h) { return h.textContent.trim(); });
+            var si = heads.indexOf('Subject');
+            if (si < 0) return;
+            [].forEach.call(g.querySelectorAll('.row'), function (r) {
+                var c = r.children[si], v = c && c.textContent.trim();
+                if (!v) return;
+                var s = document.createElement('span'); s.className = 'ui-chip ui-chip--' + UI.avatarColor(v); s.style.justifySelf = 'start'; s.textContent = v;
+                c.textContent = ''; c.appendChild(s);
+            });
+        } catch (e) {}
+    });
+    </script>
 {% endblock %}

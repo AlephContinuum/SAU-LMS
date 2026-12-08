@@ -2,95 +2,121 @@
 
 {% block content %}
     <style>
-        .pol-form.ui-form-card { max-width: 980px; margin-left: 0; }
-        .pol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1.1rem; }
+        /* Playground policy board: each setting is a sticker card with its own identity colour (.ui-col--* sets --col / --col-ink) */
+        .pol-form.ui-form-card { max-width: 1020px; margin-left: 0; background: transparent; border: 0; box-shadow: none; padding: 0; }
+        .pol-chips { align-self: center; gap: .35rem; }
+        .pol-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1.1rem; }
         .pol-card {
-            --tone: var(--primary); --tone-soft: var(--primary-soft);
-            position: relative; overflow: hidden; gap: .75rem !important;
-            padding: 1.25rem 1.3rem 1.2rem;
-            background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg);
-            transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform .25s var(--ease);
-            animation: ui-enter .45s var(--ease) both; animation-delay: calc(var(--n, 0) * 70ms);
+            --tint: color-mix(in srgb, var(--col) 12%, var(--paper));
+            position: relative; overflow: hidden; gap: .8rem !important;
+            padding: 1.35rem 1.25rem 1.15rem;
+            background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-col);
+            box-shadow: var(--shadow-sticker);
+            transition: border-color var(--dur) var(--ease), box-shadow .25s var(--ease), transform .32s var(--ease-spring);
+            animation: ui-rise .45s var(--ease-out-soft) both; animation-delay: calc(var(--n, 0) * 70ms);
         }
-        .pol-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tone); opacity: .85; }
-        .pol-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
-        .pol-card:focus-within { border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft); }
-        .pol-card.is-dirty { background: var(--surface); }
-        .pol-card--loan { --tone: var(--primary); --tone-soft: var(--primary-soft); }
-        .pol-card--fine { --tone: var(--success); --tone-soft: var(--success-soft); }
-        .pol-card--age  { --tone: var(--warning); --tone-soft: var(--warning-soft); }
-        .pol-card--use  { --tone: var(--danger);  --tone-soft: var(--danger-soft); }
+        .pol-card::before { content: ""; position: absolute; left: 1.4rem; right: 1.4rem; top: 0; height: 5px; border-radius: 0 0 99px 99px; background: var(--col); }
+        .pol-card::after { content: ""; position: absolute; right: -34px; bottom: -34px; width: 110px; height: 110px; border-radius: 50%; background: var(--col); opacity: .09; pointer-events: none; transition: transform .5s var(--ease-spring); }
+        .pol-card > * { position: relative; z-index: 1; }
+        .pol-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lift); transform: translateY(-3px); }
+        .pol-card:hover::after { transform: scale(1.35); }
+        .pol-card:focus-within { border-color: color-mix(in srgb, var(--col) 55%, var(--line)); box-shadow: var(--shadow-lift), 0 0 0 4px color-mix(in srgb, var(--col) 20%, transparent); }
+        .pol-card.is-dirty { background: color-mix(in srgb, var(--col) 4%, var(--paper)); border-style: dashed; border-color: color-mix(in srgb, var(--col) 45%, var(--line)); }
         .pol-top { display: flex; align-items: flex-start; gap: .85rem; }
         .pol-icon {
-            display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px;
-            background: var(--tone-soft); color: var(--tone);
-            transition: transform .35s var(--ease-bounce);
+            display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 15px;
+            background: var(--col); color: #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--col) 55%, #000);
+            transition: transform .4s var(--ease-spring);
         }
+        [data-theme="dark"] .pol-icon { color: #17131f; }
         .pol-card:hover .pol-icon, .pol-card:focus-within .pol-icon { transform: rotate(-8deg) scale(1.08); }
         .pol-icon svg { width: 24px; height: 24px; }
         .pol-top .pol-text { min-width: 0; flex: 1; }
-        .pol-card label { display: block; font-size: 1rem !important; color: var(--text) !important; line-height: 1.3; }
-        .pol-card:focus-within label { color: var(--tone) !important; }
-        .pol-desc { color: var(--text-muted); font-size: .86rem; margin-top: .25rem; line-height: 1.45; }
-        .pol-dirty { margin-left: auto; flex-shrink: 0; animation: ui-pop .25s var(--ease) both; }
+        .pol-card label { display: block; font-size: 1rem !important; font-weight: 800 !important; letter-spacing: -.01em; color: var(--ink) !important; line-height: 1.3; }
+        .pol-card:focus-within label { color: var(--col-ink) !important; }
+        .pol-desc { color: var(--ink-mute); font-size: .85rem; margin-top: .25rem; line-height: 1.45; }
+        .pol-dirty { margin-left: auto; flex-shrink: 0; animation: ui-pop .3s var(--ease-spring) both; }
         .pol-dirty[hidden] { display: none; }
-        .pol-input { display: flex; align-items: flex-start; gap: .5rem; }
+        .pol-input { display: flex; align-items: center; gap: .5rem; }
         .pol-num { position: relative; flex: 1; min-width: 0; }
         .pol-num input {
-            height: 3.4rem; padding-right: 6.5rem !important;
-            font-size: 1.55rem !important; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
-            background: var(--surface) !important;
+            height: 3.3rem; padding: 0 6.2rem 0 1.25rem !important;
+            border-radius: var(--radius-pill) !important; border: 1.5px solid var(--line-strong) !important;
+            font-size: 1.5rem !important; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--ink);
+            background: var(--tint) !important;
         }
-        .pol-num input:focus { border-color: var(--tone) !important; box-shadow: 0 0 0 3px var(--tone-soft) !important; }
+        .pol-num input:hover { border-color: color-mix(in srgb, var(--col) 50%, var(--line-strong)) !important; }
+        .pol-num input:focus { border-color: var(--col) !important; background: var(--paper) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--col) 22%, transparent) !important; }
         .pol-unit {
-            position: absolute; right: .9rem; top: 0; height: 3.4rem; display: flex; align-items: center;
-            color: var(--text-muted); font-size: .82rem; font-weight: 700; pointer-events: none;
+            position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+            padding: .2rem .6rem; border-radius: var(--radius-pill);
+            background: var(--paper); color: var(--col-ink); font-size: .75rem; font-weight: 700; pointer-events: none;
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--col) 25%, transparent);
         }
         .ui-js .pol-num input { -moz-appearance: textfield; appearance: textfield; }
         .ui-js .pol-num input::-webkit-outer-spin-button, .ui-js .pol-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .pol-step {
-            display: grid; place-items: center; flex-shrink: 0; width: 3.4rem; height: 3.4rem; padding: 0;
-            border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
-            background: var(--surface); color: var(--text); font-size: 1.4rem; font-weight: 700; line-height: 1; cursor: pointer;
-            transition: background var(--dur), color var(--dur), border-color var(--dur), transform .12s var(--ease);
+            display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; padding: 0;
+            border: 1.5px solid var(--line-strong); border-radius: 50%;
+            background: var(--paper); color: var(--ink); font-size: 1.35rem; font-weight: 700; line-height: 1; cursor: pointer;
+            box-shadow: 0 3px 0 var(--press);
+            transition: background var(--dur), color var(--dur), border-color var(--dur), transform .18s var(--ease-spring), box-shadow .18s ease;
         }
-        .pol-step:hover { background: var(--tone-soft); color: var(--tone); border-color: var(--tone); }
-        .pol-step:active { transform: scale(.92); }
-        .pol-step:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tone-soft); border-color: var(--tone); }
-        .pol-range { width: 100%; margin: .15rem 0 0; padding: 0 !important; height: 1.4rem; border: 0 !important; background: transparent !important; box-shadow: none !important; accent-color: var(--tone); cursor: pointer; }
-        .pol-scale { display: flex; justify-content: space-between; font-size: .72rem; font-weight: 600; color: var(--text-subtle); margin-top: -.35rem; }
+        .pol-step:hover { background: var(--col); color: #17131f; border-color: var(--col); transform: translateY(-1px); box-shadow: 0 4px 0 color-mix(in srgb, var(--col) 55%, #000); } /* dark glyph: white on tangerine/bubble is under 3:1 */
+        .pol-step:active { transform: translateY(2px) scale(.95); box-shadow: 0 1px 0 var(--press); }
+        .pol-step:focus-visible { outline: var(--focus); outline-offset: 2px; }
+        .pol-range { width: 100%; margin: .2rem 0 0; padding: 0 !important; height: 1.4rem; border: 0 !important; background: transparent !important; box-shadow: none !important; accent-color: var(--col); cursor: pointer; }
+        .pol-scale { display: flex; justify-content: space-between; font-size: .72rem; font-weight: 700; color: var(--ink-mute); margin-top: -.35rem; }
         .pol-preview {
-            display: flex; align-items: center; gap: .5rem;
-            padding: .6rem .75rem; border-radius: var(--radius-sm);
-            background: var(--tone-soft); color: var(--text); font-size: .85rem; line-height: 1.4;
+            display: flex; align-items: center; gap: .55rem;
+            padding: .6rem .8rem; border-radius: var(--radius-card);
+            background: var(--tint); color: var(--ink); font-size: .85rem; line-height: 1.4;
+            border: 1.5px dashed color-mix(in srgb, var(--col) 30%, transparent);
         }
         .pol-preview:empty, .pol-status:empty { display: none; }
-        .pol-preview svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--tone); }
-        .pol-preview b { color: var(--text); }
-        .pol-actions { justify-content: space-between; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+        .pol-preview svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--col-ink); }
+        .pol-preview b { color: var(--col-ink); }
+        .pol-actions {
+            justify-content: space-between; margin-top: 1.25rem; padding: .7rem .8rem .7rem 1.25rem;
+            background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-pill); box-shadow: var(--shadow-lift);
+            position: sticky; bottom: .75rem; z-index: 5;
+        }
         .pol-actions .ui-btn-row { gap: .6rem; }
-        .pol-status { display: inline-flex; align-items: center; gap: .5rem; font-size: .86rem; font-weight: 600; color: var(--text-muted); }
+        .pol-status { display: inline-flex; align-items: center; gap: .5rem; font-size: .86rem; font-weight: 600; color: var(--ink-mute); }
         .pol-status.is-dirty { color: var(--warning-text); }
         .pol-form button[type="submit"] svg { width: 18px; height: 18px; }
         @media (max-width: 520px) {
-            .pol-num input { font-size: 1.3rem !important; padding-right: 5.2rem !important; }
-            .pol-step { width: 2.9rem; }
+            .pol-chips { display: none; }
+            .pol-num input { font-size: 1.25rem !important; padding-right: 5.4rem !important; }
+            .pol-step { width: 2.7rem; height: 2.7rem; }
+            .pol-actions { border-radius: var(--radius-col); position: static; }
             .pol-actions, .pol-actions .ui-btn-row { flex-direction: column; align-items: stretch; }
             .pol-actions button { width: 100%; }
             .pol-actions a { display: block; }
         }
+        @media (prefers-reduced-motion: reduce) {
+            .pol-card, .pol-dirty { animation: none; }
+            .pol-card, .pol-card::after, .pol-icon, .pol-step { transition: none; }
+            .pol-card:hover, .pol-card:hover .pol-icon, .pol-card:focus-within .pol-icon { transform: none; }
+        }
     </style>
 
-    <div class="ui-page-head">
+    <div class="ui-page-head ui-col--violet">
         <div>
             <div class="ui-eyebrow">
                 <svg class="ui-icon" style="width:15px;height:15px" aria-hidden="true"><use href="#i-sliders"/></svg>
                 Settings
             </div>
-            <h1 class="ui-page-head__title">Library Policy and Operational Thresholds</h1>
+            <h1 class="ui-page-head__title">Library Policy and Operational <span class="ui-gradient-text">Thresholds</span></h1>
             <p class="ui-page-head__sub">
                 Manage global operational parameters dynamically (FR-27, FR-28, NFR-09). Changes directly govern future loan issuance, overdue calculations, and stock reports without code changes.
             </p>
+        </div>
+        <div class="ui-page-head__actions pol-chips" aria-hidden="true">
+            <span class="ui-chip ui-chip--grape">Loans</span>
+            <span class="ui-chip ui-chip--tangerine">Fines</span>
+            <span class="ui-chip ui-chip--ocean">Stock age</span>
+            <span class="ui-chip ui-chip--bubble">Usage</span>
         </div>
     </div>
 
@@ -103,7 +129,7 @@
     <form method="POST" action="/admin/policy" class="ui-form-card pol-form" data-pol-form>
         <div class="pol-grid">
 
-            <div class="field pol-card pol-card--loan" style="--n:0" data-pol="loan">
+            <div class="field pol-card pol-card--loan ui-col--grape" style="--n:0" data-pol="loan">
                 <div class="pol-top">
                     <span class="pol-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg>
@@ -112,7 +138,7 @@
                         <label for="LOAN_PERIOD_DAYS">Standard Loan Period (Days) *</label>
                         <p class="pol-desc">Default borrowing tenure in days used when issuing book copies to students and faculty.</p>
                     </div>
-                    <span class="ui-badge ui-pill--warning pol-dirty" hidden>Edited</span>
+                    <span class="ui-chip ui-chip--sunny pol-dirty" hidden>Edited</span>
                 </div>
                 <div class="pol-input">
                     <div class="pol-num">
@@ -123,7 +149,7 @@
                 <div class="pol-preview" aria-live="polite"></div>
             </div>
 
-            <div class="field pol-card pol-card--fine" style="--n:1" data-pol="fine">
+            <div class="field pol-card pol-card--fine ui-col--tangerine" style="--n:1" data-pol="fine">
                 <div class="pol-top">
                     <span class="pol-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M14.5 20 7 13h2.5a4.5 4.5 0 0 0 0-9"/></svg>
@@ -132,7 +158,7 @@
                         <label for="FINE_RATE_PER_DAY">Daily Overdue Fine Rate (₹ per day) *</label>
                         <p class="pol-desc">Fine charged per day when a book is returned after its assigned due date.</p>
                     </div>
-                    <span class="ui-badge ui-pill--warning pol-dirty" hidden>Edited</span>
+                    <span class="ui-chip ui-chip--sunny pol-dirty" hidden>Edited</span>
                 </div>
                 <div class="pol-input">
                     <div class="pol-num">
@@ -143,7 +169,7 @@
                 <div class="pol-preview" aria-live="polite"></div>
             </div>
 
-            <div class="field pol-card pol-card--age" style="--n:2" data-pol="age">
+            <div class="field pol-card pol-card--age ui-col--ocean" style="--n:2" data-pol="age">
                 <div class="pol-top">
                     <span class="pol-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12M6 21.5h12"/><path d="M17 21.5v-3.2a5 5 0 0 0-2-4L12 12l-3 2.3a5 5 0 0 0-2 4v3.2"/><path d="M7 2.5v3.2a5 5 0 0 0 2 4L12 12l3-2.3a5 5 0 0 0 2-4V2.5"/></svg>
@@ -152,7 +178,7 @@
                         <label for="DEAD_STOCK_YEARS">Dead Stock Age Threshold (Years) *</label>
                         <p class="pol-desc">Minimum book acquisition age (in years) before a title qualifies for underutilized / dead stock analysis.</p>
                     </div>
-                    <span class="ui-badge ui-pill--warning pol-dirty" hidden>Edited</span>
+                    <span class="ui-chip ui-chip--sunny pol-dirty" hidden>Edited</span>
                 </div>
                 <div class="pol-input">
                     <div class="pol-num">
@@ -163,7 +189,7 @@
                 <div class="pol-preview" aria-live="polite"></div>
             </div>
 
-            <div class="field pol-card pol-card--use" style="--n:3" data-pol="use">
+            <div class="field pol-card pol-card--use ui-col--bubble" style="--n:3" data-pol="use">
                 <div class="pol-top">
                     <span class="pol-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 8 4 4 3-3 5 6"/><path d="M19 11v4h-4"/></svg>
@@ -172,7 +198,7 @@
                         <label for="DEAD_STOCK_USAGE_LIMIT">Dead Stock Usage Limit (Maximum Borrows) *</label>
                         <p class="pol-desc">Titles borrowed fewer times than this threshold are flagged in the Underutilized Books Report.</p>
                     </div>
-                    <span class="ui-badge ui-pill--warning pol-dirty" hidden>Edited</span>
+                    <span class="ui-chip ui-chip--sunny pol-dirty" hidden>Edited</span>
                 </div>
                 <div class="pol-input">
                     <div class="pol-num">

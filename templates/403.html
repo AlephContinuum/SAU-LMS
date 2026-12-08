@@ -9,7 +9,18 @@
     <link href="/static/css/admin.css" rel="stylesheet">
     <script src="/static/js/ui.js" defer></script>
     <style>
-        .error-code { background: linear-gradient(135deg, var(--danger), #a855f7, var(--accent)); -webkit-background-clip: text; background-clip: text; }
+        /* Playground floor + dashed empty-state panel (Trello Dashboard EmptyState) */
+        body.ui-auth { background: var(--canvas) var(--bg-pattern); background-size: 22px 22px; background-attachment: fixed; }
+        .error-card { max-width: 540px; padding: clamp(.75rem, 3vw, 1.25rem); border-radius: 28px; }
+        .err-panel { padding: clamp(1.25rem, 5vw, 2rem) clamp(1rem, 4vw, 1.75rem); border: 2px dashed var(--line-strong); border-radius: var(--radius-col); }
+        .err-brand { display: inline-flex; align-items: center; gap: .55rem; margin-bottom: 1rem; color: var(--text); font-weight: 800; letter-spacing: -.02em; }
+        .err-brand .ui-logo { width: 30px; height: 30px; }
+        .err-brand .ui-logo rect { animation: err-bars 2.6s var(--ease-spring) infinite; }
+        .err-brand .ui-logo .b2 { animation-delay: .18s; }
+        .err-brand .ui-logo .b3 { animation-delay: .36s; }
+        @keyframes err-bars { 0%, 55%, 100% { transform: scaleY(1); } 20% { transform: scaleY(.65); } 38% { transform: scaleY(1.18); } }
+        /* ink tokens keep the big code >= 3:1 on paper in both themes */
+        .error-code { background-image: linear-gradient(100deg, var(--danger-text), var(--violet-ink)); }
         .err-eyebrow { background: var(--danger-soft); color: var(--danger-text); }
         .err-lid { fill: var(--primary); }
         .err-chain { fill: none; stroke: var(--text-subtle); stroke-width: 5; }
@@ -26,11 +37,13 @@
         @keyframes err-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
         @keyframes err-twinkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
         @keyframes err-rattle { 0%, 100% { transform: none; } 20% { transform: rotate(-16deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
-        @media (prefers-reduced-motion: reduce) { .err-book, .err-lock, .err-spark { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .err-book, .err-lock, .err-spark, .err-brand .ui-logo rect { animation: none !important; } }
     </style>
 </head>
 <body class="ui-auth">
     <div class="error-card">
+        <div class="err-panel">
+        <div class="err-brand"><svg class="ui-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="b1" x="6" y="7" width="5.5" height="16" rx="2.75" fill="#7c5cff"/><rect class="b2" x="13.25" y="7" width="5.5" height="10" rx="2.75" fill="#ff7a45"/><rect class="b3" x="20.5" y="7" width="5.5" height="19" rx="2.75" fill="#10a99b"/></svg>SAU Library</div>
         <svg class="err-art" viewBox="0 0 240 190" role="img" aria-label="A book wrapped in a chain with a padlock" tabindex="0">
             <path class="err-spark" d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
             <path class="err-spark" d="M206 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
@@ -74,6 +87,7 @@
             {% endif %}
         </div>
         <p class="err-hint ui-js-only">Go on, try the lock. It will not budge.</p>
+        </div>
     </div>
     <script>
     (function () {

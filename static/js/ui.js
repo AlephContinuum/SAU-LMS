@@ -46,12 +46,22 @@
         keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 16h6M10 13h4"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
         logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-        page: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'
+        page: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+        table: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 10v10"/>',
+        board: '<rect x="3" y="4" width="5" height="15" rx="2"/><rect x="10" y="4" width="5" height="9" rx="2"/><rect x="17" y="4" width="4" height="12" rx="2"/>',
+        sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>'
     };
     function icon(name, cls) {
         return '<svg class="' + (cls || 'ui-icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[name] || P.info) + '</svg>';
     }
     var EMPTY_ART = '<svg class="ui-empty__art" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="currentColor" opacity=".08" stroke="none"/><rect x="24" y="30" width="16" height="40" rx="3"/><rect x="42" y="24" width="14" height="46" rx="3"/><path d="m60 33 12-3 9 37-12 3z"/><path d="M28 38h8M46 32h6"/><path d="M14 70h68"/><path d="M78 12v8M74 16h8"/></svg>';
+
+    /* Playground identity palette (same order as the CSS tokens and the Trello Dashboard PALETTE) */
+    var PALETTE_NAMES = ['grape', 'tangerine', 'lagoon', 'sunny', 'bubble', 'ocean'];
+    var PALETTE = ['#7c5cff', '#ff7a45', '#10a99b', '#f2b100', '#ff5c9d', '#3b8cff'];
+    /* a stable palette index from any text, so a name keeps its colour everywhere */
+    function colorIndex(id) { id = String(id == null ? '' : id); var h = 7; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h % PALETTE.length; }
 
     /* live region for screen-reader announcements */
     var live;
@@ -135,7 +145,7 @@
             var tId = nextId('ui-ct'), dId = nextId('ui-cd'), tone = o.tone || 'danger';
             var m = el('div', { 'class': 'ui-modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': tId, 'aria-describedby': dId });
             var ic = el('div', { 'class': 'ui-modal__icon' }, icon(tone === 'danger' ? 'trash' : 'info'));
-            if (tone !== 'danger') { ic.style.background = 'var(--primary-soft)'; ic.style.color = 'var(--primary)'; }
+            if (tone !== 'danger') ic.classList.add('ui-modal__icon--primary');
             var h = el('h2', { 'class': 'ui-modal__title', id: tId }); h.textContent = o.title || 'Are you sure?';
             var p = el('p', { 'class': 'ui-modal__text', id: dId }); p.textContent = o.text || 'This action cannot be undone.';
             var acts = el('div', { 'class': 'ui-modal__actions' });
@@ -168,7 +178,7 @@
             var danger = a.querySelector('button.remove, button.reject');
             if (!danger && !a.hasAttribute('data-confirm')) return;
             e.preventDefault();
-            var row = a.closest('.row'), what = '';
+            var card = a.closest('.ui-bcard'), row = a.closest('.row') || (card && card.__uiRow), what = '';
             if (row) {
                 var cells = Array.prototype.filter.call(row.children, function (c) { return !c.classList.contains('row-action'); });
                 what = cells.slice(0, 2).map(txt).filter(Boolean).join(' · ');
@@ -187,9 +197,9 @@
     /* ------------------------------------------------------------ toasts */
     var toastBox;
     function toast(msg, type, opts) {
-        opts = opts || {}; type = { error: 'error', danger: 'error', success: 'success', warning: 'warning' }[type] || 'info';
+        opts = opts || {}; type = { error: 'error', danger: 'error', success: 'success', warning: 'warning', celebrate: 'celebrate' }[type] || 'info';
         if (!toastBox) { toastBox = el('div', { 'class': 'ui-toasts', role: 'region', 'aria-label': 'Notifications' }); doc.body.appendChild(toastBox); }
-        var t = el('div', { 'class': 'ui-toast ui-toast--' + type, role: type === 'error' ? 'alert' : 'status' }, icon(type));
+        var t = el('div', { 'class': 'ui-toast ui-toast--' + type, role: type === 'error' ? 'alert' : 'status' }, icon(type === 'celebrate' ? 'sparkle' : type));
         var m = el('div', { 'class': 'ui-toast__msg' }); m.textContent = msg;
         var x = el('button', { type: 'button', 'class': 'ui-toast__close', 'aria-label': 'Dismiss notification' }, '&times;');
         t.appendChild(m); t.appendChild(x); toastBox.appendChild(t);
@@ -218,7 +228,7 @@
     }
 
     /* ------------------------------------------------------------ confetti */
-    var COLORS = ['#4338ca', '#7c3aed', '#f59e0b', '#16a34a', '#ef4444', '#0ea5e9', '#ec4899'];
+    var COLORS = PALETTE;
     function confetti(o) {
         if (reduced()) return;
         o = o || {};
@@ -253,8 +263,8 @@
     function initConfetti() {
         doc.addEventListener('click', function (e) {
             if (e.defaultPrevented || !e.target.closest) return;
-            var t = e.target.closest('.row-action .approve, [data-confetti]:not(form)');
-            if (!t) { var la = e.target.closest('.row-action a'); t = la && la.querySelector('.approve'); } // keyboard: the link is focused, not its button
+            var t = e.target.closest('.row-action .approve, .ui-bcard__actions .approve, [data-confetti]:not(form)');
+            if (!t) { var la = e.target.closest('.row-action a, .ui-bcard__actions a'); t = la && la.querySelector('.approve'); } // keyboard: the link is focused, not its button
             if (t && !(t.form && t.type === 'submit')) confetti(centerOf(t)); // form submits celebrate in the submit handler
         });
     }
@@ -441,7 +451,10 @@
             noMatch.hidden = v > 0;
             if (!v) noMatch.querySelector('.ui-empty__text').textContent = 'Nothing matches “' + input.value.trim() + '”. Try a different word.';
             updateCount();
+            changed();
         }
+        var listeners = [];
+        function changed() { listeners.forEach(function (fn) { safe('grid listener', fn); }); }
         input.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(run, 90); });
         input.addEventListener('keydown', function (e) { if (e.key === 'Escape' && input.value) { e.stopPropagation(); input.value = ''; run(); } });
         clearBtn.addEventListener('click', function () { input.value = ''; run(); input.focus(); });
@@ -471,6 +484,7 @@
                     return (c || rows[a].__uiIndex - rows[b].__uiIndex) * sort.dir;
                 }); else order.sort(function (a, b) { return rows[a].__uiIndex - rows[b].__uiIndex; });
                 order.forEach(function (k) { g.insertBefore(rows[k], noMatch); });
+                changed();
                 announce(sort.dir ? 'Sorted by ' + names[i] + (sort.dir === 1 ? ', ascending' : ', descending') : 'Original order restored');
             }
             h.addEventListener('click', go);
@@ -492,6 +506,232 @@
             toast('Exported ' + (lines.length - 1) + ' row' + (lines.length === 2 ? '' : 's') + ' to CSV', 'success', { timeout: 3000 });
         });
         updateCount();
+        safe('board', function () { initBoard(g, wrap, bar, rows, names, isAction, listeners); });
+    }
+
+    /* ------------------------------------------------------------ board view (read-only kanban)
+       Built from the grid's rows when the grid has a status-like column. The table stays the source
+       of truth: search, sort and CSV still act on the rows, and the board is redrawn from them.
+       Cards carry clones of the row's own action links (same href, same onclick confirm), so the
+       board never invents a URL. No drag-and-drop: moving a card would imply a server change.
+       Options on the grid: data-board="off" | "loan" | "<column name>", data-board-order="A|B|C",
+       data-board-title="<column>", data-board-fields="<col>|<col>". A row may set data-board-key. */
+    var COL_OF_TONE = { success: 'done', danger: 'danger', warning: 'sunny', info: 'ocean', neutral: 'mute', primary: 'grape' };
+    function boardConfig(g, names) {
+        var a = (g.getAttribute('data-board') || '').trim().toLowerCase();
+        if (a === 'off') return null;
+        var low = names.map(function (n) { return n.toLowerCase(); });
+        function find(re) { for (var i = 0; i < low.length; i++) if (re.test(low[i])) return i; return -1; }
+        var due = find(/\bdue\b/), ret = find(/return/);
+        if (a === 'loan' || (!a && due > -1 && ret > -1)) return due > -1 && ret > -1 ? { loan: true, due: due, ret: ret } : null;
+        var col = a ? low.indexOf(a) : find(/^status$/);
+        return col > -1 ? { col: col } : null;
+    }
+    function todayISO() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+    function initBoard(g, wrap, bar, rows, names, isAction, listeners) {
+        var cfg = boardConfig(g, names);
+        if (!cfg) return;
+        var low = names.map(function (n) { return n.toLowerCase(); });
+        function colIdx(name) { return name ? low.indexOf(name.trim().toLowerCase()) : -1; }
+        function cellTxt(r, i) { var t = i > -1 && r.children[i] ? txt(r.children[i]) : ''; return t === '-' || t === '—' ? '' : t; }
+        var keyCol = cfg.loan ? -1 : cfg.col, today = todayISO();
+        function keyOf(r) {
+            if (r.getAttribute('data-board-key')) return r.getAttribute('data-board-key');
+            if (cfg.loan) {
+                if (cellTxt(r, cfg.ret)) return 'Returned';
+                var due = cellTxt(r, cfg.due);
+                return /^\d{4}-\d{2}-\d{2}/.test(due) && due.slice(0, 10) < today ? 'Overdue' : 'On loan';
+            }
+            return cellTxt(r, keyCol) || 'No status';
+        }
+        var order = (g.getAttribute('data-board-order') || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!order.length) order = cfg.loan ? ['On loan', 'Overdue', 'Returned'] : (g.getAttribute('data-chips') || '').split(/\s+/).filter(Boolean);
+        var titleIdx = colIdx(g.getAttribute('data-board-title'));
+        if (titleIdx < 0) for (var i = 0; i < low.length; i++) if (!isAction[i] && i !== keyCol && /title|name/.test(low[i]) && !/user ?name/.test(low[i])) { titleIdx = i; break; }
+        var titleLabel = titleIdx < 0; /* no title-like column: prefix the value with its header ("Borrow ID 3") */
+        if (titleIdx < 0) titleIdx = isAction[0] ? 1 : 0;
+        var fieldIdx = (g.getAttribute('data-board-fields') || '').split('|').map(colIdx).filter(function (i) { return i > -1; });
+        if (!fieldIdx.length) fieldIdx = names.map(function (n, i) { return i; }).filter(function (i) { return !isAction[i] && i !== titleIdx && i !== keyCol; });
+        var userIdx = -1; for (var u = 0; u < low.length; u++) if (/user ?name/.test(low[u])) { userIdx = u; break; }
+
+        /* Table | Board toggle */
+        var storeKey = 'sau-view:' + location.pathname + ':' + slug(gridTitle(g));
+        var tg = el('div', { 'class': 'ui-view-toggle', role: 'group', 'aria-label': 'View as' });
+        var bT = el('button', { type: 'button', 'class': 'ui-view-toggle__btn', 'aria-pressed': 'true', 'aria-label': 'Table view', title: 'Table view' }, icon('table') + '<span class="ui-hide-sm">Table</span>');
+        var bB = el('button', { type: 'button', 'class': 'ui-view-toggle__btn', 'aria-pressed': 'false', 'aria-label': 'Board view', title: 'Board view' }, icon('board') + '<span class="ui-hide-sm">Board</span>');
+        tg.appendChild(bT); tg.appendChild(bB);
+        bar.insertBefore(tg, bar.querySelector('.ui-grid-count'));
+        var board = el('div', { 'class': 'ui-board', role: 'region', 'aria-label': gridTitle(g) + ', board view', hidden: '' });
+        wrap.appendChild(board);
+        var isBoard = false;
+
+        function render(animate) {
+            board.classList.toggle('is-static', !animate);
+            board.innerHTML = '';
+            var groups = {}, keys = order.slice();
+            Array.prototype.forEach.call(g.children, function (r) {
+                if (rows.indexOf(r) < 0 || r.classList.contains('is-hidden')) return;
+                var k = keyOf(r);
+                if (keys.indexOf(k) < 0) keys.push(k);
+                (groups[k] = groups[k] || []).push(r);
+            });
+            keys.forEach(function (k, ci) {
+                var list = groups[k] || [], tone = TONE_OF[k.toLowerCase()];
+                var colName = COL_OF_TONE[tone] || PALETTE_NAMES[colorIndex(k)];
+                var hid = nextId('ui-col');
+                var sec = el('section', { 'class': 'ui-col ui-col--' + colName, 'aria-labelledby': hid });
+                sec.style.setProperty('--i', ci);
+                var head = el('header', { 'class': 'ui-col__head' }, '<span class="ui-col__dot" aria-hidden="true"></span>');
+                var h = el('h3', { 'class': 'ui-col__title', id: hid }); h.textContent = k;
+                var n = el('span', { 'class': 'ui-col__count' }); n.textContent = list.length;
+                n.setAttribute('aria-label', list.length + ' item' + (list.length === 1 ? '' : 's'));
+                head.appendChild(h); head.appendChild(n); sec.appendChild(head);
+                var ol = el('ol', { 'class': 'ui-col__list' });
+                if (!list.length) { var e = el('li', { 'class': 'ui-col__empty' }); e.textContent = 'Nothing here'; ol.appendChild(e); }
+                list.forEach(function (r, ri) { ol.appendChild(card(r, ri)); });
+                sec.appendChild(ol); board.appendChild(sec);
+            });
+            initLinkButtons(board);
+        }
+        function card(r, ri) {
+            var li = el('li'), c = el('article', { 'class': 'ui-bcard' });
+            c.__uiRow = r; c.style.setProperty('--i', Math.min(ri, 12));
+            var title = cellTxt(r, titleIdx) || 'Untitled';
+            if (titleLabel && title.length < 12) title = names[titleIdx] + ' ' + title;
+            c.setAttribute('aria-label', title);
+            var top = el('div', { 'class': 'ui-bcard__top' }), t = el('div', { 'class': 'ui-bcard__title' });
+            t.textContent = title; top.appendChild(t);
+            var who = cellTxt(r, userIdx);
+            if (who) top.appendChild(avatar(who, 'ui-avatar--sm'));
+            c.appendChild(top);
+            var dl = el('dl', { 'class': 'ui-bcard__fields' }), shown = 0;
+            fieldIdx.forEach(function (i) {
+                var v = cellTxt(r, i); if (!v || shown >= 4 || i === userIdx) return; shown++;
+                var dt = el('dt'), dd = el('dd'); dt.textContent = names[i]; dd.textContent = v;
+                dl.appendChild(dt); dl.appendChild(dd);
+            });
+            if (shown) c.appendChild(dl);
+            var act = r.querySelector('.row-action');
+            if (act && act.children.length) {
+                var box = el('div', { 'class': 'ui-bcard__actions' });
+                Array.prototype.forEach.call(act.children, function (a) { box.appendChild(a.cloneNode(true)); });
+                c.appendChild(box);
+            }
+            li.appendChild(c);
+            return li;
+        }
+        function setView(v, persist) {
+            isBoard = v === 'board';
+            wrap.classList.toggle('is-board', isBoard);
+            board.hidden = !isBoard;
+            bT.setAttribute('aria-pressed', String(!isBoard)); bB.setAttribute('aria-pressed', String(isBoard));
+            if (isBoard) render(persist !== false);
+            if (persist !== false) { try { localStorage.setItem(storeKey, v); } catch (e) {} announce(isBoard ? 'Board view' : 'Table view'); }
+        }
+        bT.addEventListener('click', function () { setView('table'); });
+        bB.addEventListener('click', function () { setView('board'); });
+        listeners.push(function () { if (isBoard) render(false); });
+        var saved = null; try { saved = localStorage.getItem(storeKey); } catch (e) {}
+        if (saved === 'board') {
+            setView('board', false);
+            /* redraw once page scripts have run (they may set data-board-key or reorder rows) */
+            afterPageScripts(function () { if (isBoard) render(false); });
+        }
+    }
+    function afterPageScripts(fn) {
+        var done = false;
+        function go() { if (!done) { done = true; setTimeout(fn, 0); } }
+        if (doc.readyState === 'complete') go();
+        else { doc.addEventListener('DOMContentLoaded', go); window.addEventListener('load', go); }
+    }
+
+    /* ------------------------------------------------------------ living floor: particle sprinkle
+       [data-particles] on a positioned block (e.g. .ui-hero): the floor's dots under the pointer are
+       pushed aside, swirl and flush into the identity colours, then fade home. On first view the dots
+       start scattered and settle. 2D canvas; the loop stops when nothing moves, pauses while the
+       block is off screen or the tab is hidden, and never starts under reduced motion. */
+    function initParticles(ctx) {
+        if (reduced()) return;
+        $$('[data-particles]', ctx).forEach(function (host) {
+            if (host.__uiP) return; host.__uiP = true;
+            safe('particles', function () { particleField(host); });
+        });
+    }
+    function particleField(host) {
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        var cv = el('canvas', { 'class': 'ui-particles', 'aria-hidden': 'true' });
+        host.insertBefore(cv, host.firstChild);
+        var c = cv.getContext('2d'); if (!c) { cv.remove(); return; }
+        var W = 0, H = 0, dpr = 1, dots = [], trail = [], t0 = 0, raf = 0, onScreen = true;
+        function build() {
+            var r = host.getBoundingClientRect();
+            dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            /* line the dots up with the page floor: dot centres sit at 11 + 22k page px */
+            var ox = ((11 - (r.left + window.pageXOffset)) % 22 + 22) % 22, oy = ((11 - (r.top + window.pageYOffset)) % 22 + 22) % 22;
+            dots = [];
+            for (var y = oy; y < H && dots.length < 5000; y += 22) for (var x = ox; x < W; x += 22) {
+                var s = Math.random();
+                dots.push({ x: x, y: y, s: s, c: PALETTE[(Math.random() * PALETTE.length) | 0], fx: (Math.random() - .5) * 120, fy: (Math.random() - .5) * 120 });
+            }
+        }
+        function frame(now) {
+            raf = 0;
+            if (!onScreen || doc.hidden) return;
+            if (!t0) t0 = now;
+            var intro = Math.max(0, 1 - (now - t0) / 1400), ie = intro * intro;
+            c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+            trail.forEach(function (t) { t.z *= .93; });
+            trail = trail.filter(function (t) { return t.z > .02; });
+            for (var i = 0; i < dots.length; i++) {
+                var d = dots[i], px = 0, py = 0, e = 0;
+                for (var k = 0; k < trail.length; k++) {
+                    var t = trail[k], dx = d.x - t.x, dy = d.y - t.y, r2 = dx * dx + dy * dy;
+                    if (r2 > 25600) continue;
+                    var f = t.z * Math.exp(-r2 / 6400), inv = 1 / Math.sqrt(r2 + 1), nx = dx * inv, ny = dy * inv, sw = (d.s - .5) * 36;
+                    px += (nx * 34 - ny * sw) * f; py += (ny * 34 + nx * sw) * f; e += f;
+                }
+                e = Math.min(1, Math.max(e, ie * .9));
+                if (e < .03) continue;
+                c.globalAlpha = e * .85; c.fillStyle = d.c;
+                c.beginPath(); c.arc(d.x + px + d.fx * ie, d.y + py + d.fy * ie, 1.2 + 1.6 * e * d.s, 0, 6.2832); c.fill();
+            }
+            if (ie > .001 || trail.length) raf = requestAnimationFrame(frame);
+            else c.clearRect(0, 0, W, H);
+        }
+        function kick() { if (!raf && onScreen && !doc.hidden) raf = requestAnimationFrame(frame); }
+        host.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            var r = cv.getBoundingClientRect();
+            trail.push({ x: e.clientX - r.left, y: e.clientY - r.top, z: 1 });
+            if (trail.length > 10) trail.shift();
+            kick();
+        });
+        build();
+        var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; kick(); }).observe(host);
+        doc.addEventListener('visibilitychange', kick);
+        kick();
+    }
+
+    /* ------------------------------------------------------------ jelly scroll
+       Stat tiles (.ui-stats > *) and children of [data-jelly] lag a page scroll a little and wobble back.
+       Writes one CSS variable (--jelly) on the container; desktop pointers only, off under reduced motion. */
+    function initJelly() {
+        if (reduced() || mq('(pointer: coarse)')) return;
+        var hosts = $$('.ui-stats, [data-jelly]');
+        if (!hosts.length) return;
+        hosts.forEach(function (h) { Array.prototype.forEach.call(h.children, function (c, i) { c.style.setProperty('--lag', (.55 + (i % 6) * .12).toFixed(2)); }); });
+        var last = window.pageYOffset, j = 0, raf = 0;
+        function tick() {
+            raf = 0; j *= .86; if (Math.abs(j) < .05) j = 0;
+            hosts.forEach(function (h) { h.style.setProperty('--jelly', j.toFixed(2)); });
+            if (j) raf = requestAnimationFrame(tick);
+        }
+        window.addEventListener('scroll', function () {
+            var y = window.pageYOffset; j = Math.max(-16, Math.min(16, j + (y - last) * .25)); last = y;
+            if (!raf) raf = requestAnimationFrame(tick);
+        }, { passive: true });
     }
     function initGrids(ctx) {
         var seen = [];
@@ -610,9 +850,31 @@
         var h = new Date().getHours();
         var g = h < 5 ? 'Burning the midnight oil' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 22 ? 'Good evening' : 'Working late';
         $$('[data-greeting]').forEach(function (n) { n.textContent = g; });
-        $$('[data-initials]').forEach(function (n) {
-            var v = (n.getAttribute('data-initials') || '').trim();
-            if (v) n.textContent = v.charAt(0).toUpperCase();
+    }
+
+    /* ------------------------------------------------------------ coloured avatars
+       [data-initials="name"] (text replaced by the initial) or [data-avatar="name"] (text kept if any):
+       colour comes from a hash of the name, so a person keeps one colour everywhere. */
+    function initialsOf(v) {
+        var w = String(v || '').trim().split(/[\s._-]+/).filter(Boolean);
+        return w.length ? (w[0].charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase() : '?';
+    }
+    function paintAvatar(n, name) {
+        var k = PALETTE_NAMES[colorIndex(String(name).trim().toLowerCase())];
+        n.style.setProperty('--av', 'var(--' + k + ')');
+        n.style.setProperty('--av-ink', 'var(--' + k + '-ink)');
+    }
+    function avatar(name, cls) {
+        var s = el('span', { 'class': 'ui-avatar' + (cls ? ' ' + cls : ''), role: 'img', 'aria-label': name, title: name });
+        s.textContent = initialsOf(name); paintAvatar(s, name); return s;
+    }
+    function initAvatars(ctx) {
+        $$('[data-initials], [data-avatar]', ctx).forEach(function (n) {
+            var v = (n.getAttribute('data-initials') || n.getAttribute('data-avatar') || '').trim();
+            if (!v) return;
+            paintAvatar(n, v);
+            if (!n.__uiAv && (n.hasAttribute('data-initials') || !txt(n))) n.textContent = initialsOf(v);
+            n.__uiAv = true;
         });
     }
 
@@ -620,12 +882,13 @@
     function paletteItems() {
         var items = [];
         $$('#sidebar a[href]').forEach(function (a) {
-            var svg = a.querySelector('svg');
-            items.push({ label: txt(a), href: a.href, iconHtml: svg ? svg.outerHTML : icon('page'), hint: 'Page' });
+            var svg = a.querySelector('svg'), sec = a.querySelector('.section');
+            var col = sec ? getComputedStyle(sec).getPropertyValue('--dot').trim() : '';
+            items.push({ label: txt(a), href: a.href, iconHtml: '<span class="ui-palette__tile"' + (col ? ' style="background:' + col.replace(/"/g, '') + '"' : '') + '>' + (svg ? svg.outerHTML : icon('page')) + '</span>', hint: 'Page' });
         });
         if ($('body[data-layout="admin"]') || $('#sidebar')) {
             [['Add a new book', '/admin/viewbooks/new'], ['Add a faculty member', '/admin/viewfac/new'], ['Issue a book copy', '/admin/borrowedbooks/new']]
-                .forEach(function (x) { items.push({ label: x[0], href: x[1], iconHtml: icon('plus'), hint: 'Create' }); });
+                .forEach(function (x) { items.push({ label: x[0], href: x[1], iconHtml: '<span class="ui-palette__tile">' + icon('plus') + '</span>', hint: 'Create' }); });
         }
         items.push({ label: 'Toggle dark mode', run: toggleTheme, iconHtml: icon('moon'), hint: 'T' });
         items.push({ label: 'Keyboard shortcuts', run: function () { setTimeout(openHelp, 180); }, iconHtml: icon('keyboard'), hint: '?' });
@@ -700,7 +963,7 @@
         if ($('[data-ui-grid-search]')) rows.push(['Search the table', ['/']]);
         rows.push(['Toggle dark mode', ['T']], ['Back to top', ['Home']], ['Show this help', ['?']], ['Close dialogs', ['Esc']]);
         var m = el('div', { 'class': 'ui-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ui-help-t' });
-        var html = '<div class="ui-modal__icon" style="background:var(--primary-soft);color:var(--primary)">' + icon('keyboard') + '</div>' +
+        var html = '<div class="ui-modal__icon ui-modal__icon--primary">' + icon('keyboard') + '</div>' +
             '<h2 class="ui-modal__title" id="ui-help-t">Keyboard shortcuts</h2><dl class="ui-shortcuts">';
         rows.forEach(function (r) { html += '<dt>' + r[0] + '</dt><dd>' + r[1].map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</dd>'; });
         m.innerHTML = html + '</dl><div class="ui-modal__actions"><button type="button" class="ui-btn ui-btn--primary">Got it</button></div>';
@@ -776,6 +1039,8 @@
         safe('countup', function () { initCountUp(ctx); });
         safe('passwords', function () { initPasswordToggles(ctx); });
         safe('linkbuttons', function () { initLinkButtons(ctx); });
+        safe('avatars', function () { initAvatars(ctx); });
+        safe('particles', function () { initParticles(ctx); });
     }
     window.UI = {
         __ready: true,
@@ -791,7 +1056,12 @@
         pill: pill,
         icon: icon,
         announce: announce,
-        enhance: enhance
+        enhance: enhance,
+        /* Playground additions */
+        avatar: avatar,                 /* UI.avatar(name, 'ui-avatar--sm') -> coloured initials <span> */
+        avatarColor: function (name) { return PALETTE_NAMES[colorIndex(String(name || '').trim().toLowerCase())]; },
+        palette: PALETTE.slice(),       /* identity colours: grape tangerine lagoon sunny bubble ocean */
+        colorIndex: colorIndex
     };
 
     function boot() {
@@ -807,6 +1077,7 @@
         safe('forms', initForms);
         safe('scroll', initScroll);
         enhance(doc);
+        safe('jelly', initJelly);
         safe('toasts', initToastSources);
     }
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();

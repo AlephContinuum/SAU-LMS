@@ -6,10 +6,10 @@
         <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
     </defs></svg>
 
-    <div class="ui-page-head ui-enter">
+    <div class="ui-page-head ui-col--lagoon ui-enter">
         <div>
             <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-cap"/></svg>Members</div>
-            <h1 class="ui-page-head__title">Students</h1>
+            <h1 class="ui-page-head__title">Our <span class="ui-gradient-text">Students</span></h1>
             <p class="ui-page-head__sub">Registered student members. New students join through approved membership requests.</p>
         </div>
         <div class="ui-page-head__actions">
@@ -36,4 +36,26 @@
             </div>
         {% endfor %}
     </div>
+    <script>
+    /* Name cell gets a coloured avatar (colour hashed from the username, like the header and board cards). Display only. */
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            var g = document.getElementById('data');
+            if (!g || !window.UI || !UI.avatarColor) return;
+            var heads = [].map.call(g.querySelectorAll('#col-names > .col-name'), function (h) { return h.textContent.trim(); });
+            var ni = heads.indexOf('Full Name'), ui = heads.indexOf('Username');
+            if (ni < 0) return;
+            [].forEach.call(g.querySelectorAll('.row'), function (r) {
+                var c = r.children[ni], name = c && c.textContent.trim();
+                if (!name) return;
+                var key = (ui > -1 && r.children[ui] && r.children[ui].textContent.trim()) || name, tone = UI.avatarColor(key);
+                var w = name.split(/[\s._-]+/).filter(Boolean);
+                var s = document.createElement('span'); s.className = 'lms-who'; s.textContent = name;
+                s.setAttribute('data-ini', (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase());
+                s.style.setProperty('--av', 'var(--' + tone + ')'); s.style.setProperty('--av-ink', 'var(--' + tone + '-ink)');
+                c.textContent = ''; c.appendChild(s);
+            });
+        } catch (e) {}
+    });
+    </script>
 {% endblock %}
