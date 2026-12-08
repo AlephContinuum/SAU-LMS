@@ -11,18 +11,15 @@
     </svg>
 
     <div class="ui-container" style="max-width:820px">
-        <div class="ui-page-head">
-            <div style="display:flex;align-items:center;gap:1rem">
-                <div class="ui-stat__icon ui-stat--accent"><svg aria-hidden="true"><use href="#i-users"/></svg></div>
+        <form method="POST" action="/admin/viewfac/new" class="ui-form-card pg-form ui-col--ocean" style="max-width:none" data-confetti>
+            <header class="pg-form__head">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div>
                 <div>
                     <div class="ui-eyebrow">Members · Faculty</div>
                     <h1 class="ui-page-head__title">Add a faculty member</h1>
                     <p class="ui-page-head__sub">Create their library profile and login in one go.</p>
                 </div>
-            </div>
-        </div>
-
-        <form method="POST" action="/admin/viewfac/new" class="ui-form-card" style="max-width:none" data-confetti>
+            </header>
             <div id="login-input-container" class="ui-form-grid" style="display:grid">
                 <div class="field">
                     <label for="id">Member ID</label>
@@ -62,7 +59,7 @@
             </div>
             <div class="ui-form-actions">
                 <button class="ui-btn ui-btn--primary" type="submit">Add faculty</button>
-                <a href="/admin/viewfac"><button class="ui-btn ui-btn--ghost" type="button">Cancel</button></a>
+                <a href="/admin/viewfac"><button class="ui-btn ui-btn--outline" type="button">Cancel</button></a>
             </div>
         </form>
     </div>

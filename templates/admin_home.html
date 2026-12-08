@@ -1,109 +1,147 @@
 {% extends "admin.html" %}
 {% block content %}
 <style>
-    .ah-hero {
-        position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
-        padding: clamp(1.4rem, 3vw, 2.2rem); margin-bottom: 1.6rem; border-radius: var(--radius-xl);
-        background: radial-gradient(circle at 85% 20%, rgba(251, 191, 36, .35), transparent 45%), linear-gradient(120deg, #312e81, #4338ca 55%, #6d28d9);
-        color: #fff; box-shadow: var(--shadow-md);
+    /* ---- hero: paper block on the dot floor, particle sprinkle, floating mini-board ---- */
+    .ah-hero { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 1.75rem; }
+    .ah-hero__title { margin: .35rem 0 .5rem; color: var(--ink); }
+    .ah-hero__sub { margin: 0; max-width: 46ch; color: var(--ink-mute); font-size: 1rem; }
+    .ah-hero__chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+    .ah-hero__flag { display: inline-flex; text-decoration: none; border-radius: var(--radius-pill); }
+    .ah-hero__flag:focus-visible { outline: var(--focus); outline-offset: 2px; }
+    .ah-hero .ui-eyebrow time { color: var(--ink-soft); }
+    .ah-preview {
+        flex-shrink: 0; width: 250px; padding: .75rem; border-radius: var(--radius-col);
+        background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-lift);
+        rotate: 3deg;
     }
-    .ah-hero .ui-eyebrow { color: #fde68a; }
-    .ah-hero .ui-page-head__title { color: #fff; }
-    .ah-hero .ui-page-head__sub { color: rgba(255, 255, 255, .85); }
-    .ah-hero__art { flex-shrink: 0; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 28px; background: rgba(255, 255, 255, .14); animation: ah-float 4s ease-in-out infinite; }
-    .ah-hero__art svg { width: 52px; height: 52px; color: #fde68a; }
-    @keyframes ah-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
-    @media (max-width: 600px) { .ah-hero__art { display: none; } }
+    .ah-preview__bar { display: flex; gap: 5px; margin: 0 0 .6rem .15rem; }
+    .ah-preview__bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+    .ah-preview__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+    .ah-preview__col { display: flex; flex-direction: column; gap: .3rem; padding: .4rem; border-radius: 12px; background: color-mix(in srgb, var(--col) 10%, var(--canvas)); }
+    .ah-preview__col::before { content: ""; height: 5px; width: 60%; border-radius: 99px; background: var(--col); margin-bottom: .1rem; }
+    .ah-preview__card { height: 22px; border-radius: 7px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); }
+    .ah-preview__card:nth-child(3n) { height: 30px; }
+    @media (max-width: 760px) { .ah-preview { display: none; } }
 
+    /* ---- stat tiles: sticker cards with identity tones (jelly via .ui-stats, --lag varies per tile) ---- */
     a.ui-stat { text-decoration: none; }
-    a.ui-stat:focus-visible, a.ah-nav:focus-visible { outline: none; box-shadow: var(--ring), var(--shadow-md); }
+    a.ui-stat:focus-visible, a.ah-nav:focus-visible, a.ah-card:focus-visible { outline: var(--focus); outline-offset: 3px; }
     .ui-stat:hover .ui-stat__icon { transform: scale(1.1) rotate(-6deg); }
-    .ui-stat__icon { transition: transform .3s var(--ease-bounce); }
+    .ui-stat__icon { transition: transform .3s var(--ease-spring); }
 
-    /* attention: tiles with a non-zero count glow and pulse; zero shows "All clear" */
+    /* attention: tiles with a non-zero count get a tone ring and a pulsing chip; zero shows "All clear" */
     .ah-flag { margin-top: .4rem; }
-    .ah-watch .ah-flag--ok { display: none; }
-    .ah-watch[data-count="0"] .ah-flag--alert { display: none; }
-    .ah-watch[data-count="0"] .ah-flag--ok { display: inline-flex; }
-    .ah-watch:not([data-count="0"]) { border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft), var(--shadow-sm); }
-    .ah-watch:not([data-count="0"]):hover { box-shadow: 0 0 0 3px var(--tone-soft), var(--shadow-md); }
+    [data-count] .ah-flag--ok { display: none; }
+    [data-count="0"] .ah-flag--alert { display: none; }
+    [data-count="0"] .ah-flag--ok { display: inline-flex; }
+    .ah-watch:not([data-count="0"]) { border-color: var(--tone); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent), var(--shadow-sticker); }
+    .ah-watch:not([data-count="0"]):hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent), var(--shadow-lift); }
     .ah-watch:not([data-count="0"]) .ui-stat__icon { animation: ah-wiggle 2.8s var(--ease) 1s 2; }
     @keyframes ah-wiggle { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
 
-    .ah-split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: var(--gap); margin-bottom: var(--gap); align-items: stretch; }
-    .ah-split .ui-stats { margin-bottom: 0; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-    @media (max-width: 1000px) { .ah-split { grid-template-columns: 1fr; } }
+    /* ---- "Library at a glance": a static board built from the same stats ---- */
+    .ah-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; overflow: visible; padding: .25rem 0 0; margin-bottom: 1.75rem; }
+    .ah-board .ui-col { max-width: none; }
+    .ah-board .ui-col__list { max-height: none; overflow: visible; }
+    .ah-board .ui-col__dot svg { width: 14px; height: 14px; color: #fff; }
+    .ah-board .ui-col__dot::after { content: none; }
+    [data-theme="dark"] .ah-board .ui-col__dot svg { color: #17131f; }
+    a.ah-card { display: block; text-decoration: none; color: inherit; }
+    .ah-card__num { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ah-card__lbl { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+    .ah-card__go { float: right; width: 16px; height: 16px; margin-top: .35rem; color: var(--ink-mute); transition: transform .25s var(--ease-spring), color .2s; }
+    a.ah-card:hover .ah-card__go { transform: translateX(3px); color: var(--col-ink); }
 
     /* loan health donut: overdue share of active loans, from the existing stat numbers */
     @property --ah-sweep { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-    .ah-health { display: flex; flex-direction: column; margin: 0; }
-    .ah-health__body { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; justify-content: center; flex: 1; }
+    .ah-health { display: flex; align-items: center; gap: .9rem; }
     .ah-donut {
         --ah-sweep: calc(var(--o) / max(var(--a), 1) * 100%);
-        position: relative; width: 148px; height: 148px; border-radius: 50%; flex-shrink: 0;
-        background: conic-gradient(var(--danger) 0 var(--ah-sweep), var(--success) var(--ah-sweep) 100%);
-        animation: ah-fill 1.4s var(--ease) .2s both; transition: transform .3s var(--ease-bounce);
+        position: relative; width: 84px; height: 84px; border-radius: 50%; flex-shrink: 0;
+        background: conic-gradient(var(--danger) 0 var(--ah-sweep), var(--done) var(--ah-sweep) 100%);
+        animation: ah-fill 1.4s var(--ease-out-soft) .3s both; transition: transform .35s var(--ease-spring);
     }
-    .ah-donut:hover { transform: scale(1.04) rotate(-4deg); }
-    .ah-donut[data-active="0"] { background: var(--surface-3); }
+    .ah-health:hover .ah-donut { transform: scale(1.05) rotate(-6deg); }
+    .ah-donut[data-active="0"] { background: var(--line); }
     @keyframes ah-fill { from { --ah-sweep: 0%; } }
-    .ah-donut__hole { position: absolute; inset: 18px; border-radius: 50%; background: var(--surface); display: grid; place-content: center; text-align: center; }
-    .ah-donut__num { font-size: 1.9rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    .ah-donut__lbl { font-size: .75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-top: .2rem; }
-    .ah-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; font-size: .92rem; }
-    .ah-legend li { display: flex; align-items: center; gap: .55rem; }
-    .ah-legend strong { font-variant-numeric: tabular-nums; margin-left: auto; padding-left: 1rem; }
+    .ah-donut__hole { position: absolute; inset: 12px; border-radius: 50%; background: var(--paper); display: grid; place-content: center; text-align: center; }
+    .ah-donut__num { font-size: 1.2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .ah-donut__lbl { font-size: .62rem; font-weight: 700; color: var(--ink-mute); text-transform: uppercase; letter-spacing: .08em; margin-top: .15rem; }
+    .ah-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .8rem; color: var(--ink-soft); flex: 1; min-width: 0; }
+    .ah-legend li { display: flex; align-items: center; gap: .4rem; }
+    .ah-legend strong { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-    .ah-nav { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.1rem; margin: 0; text-decoration: none; }
-    .ah-nav__icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: var(--tone-soft, var(--primary-soft)); color: var(--tone, var(--primary)); transition: transform .3s var(--ease-bounce); }
-    .ah-nav__label { font-weight: 650; flex: 1; min-width: 0; }
-    .ah-nav__go { width: 18px; height: 18px; color: var(--text-muted); transition: transform .25s var(--ease), color .25s; }
-    .ah-nav:hover .ah-nav__icon { transform: scale(1.12) rotate(-8deg); }
-    .ah-nav:hover .ah-nav__go { transform: translateX(4px); color: var(--primary); }
-    .ah-t-warning { --tone: var(--warning-text); --tone-soft: var(--warning-soft); }
-    .ah-t-violet  { --tone: #7c3aed; --tone-soft: rgba(124, 58, 237, .12); }
-    [data-theme="dark"] .ah-t-violet { --tone: #c4b5fd; --tone-soft: rgba(196, 181, 253, .14); }
-    .ah-t-success { --tone: var(--success-text); --tone-soft: var(--success-soft); }
-    .ah-t-danger  { --tone: var(--danger-text); --tone-soft: var(--danger-soft); }
-    .ah-t-info    { --tone: var(--info-text); --tone-soft: var(--info-soft); }
-    .ah-t-accent  { --tone: var(--accent-text); --tone-soft: var(--accent-soft); }
+    /* ---- quick navigation: tinted column-style tiles (colours match the sidebar) ---- */
+    .ah-navgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .75rem; }
+    .ah-nav {
+        position: relative; display: flex; align-items: center; gap: .8rem;
+        padding: 1rem 1rem .9rem; text-decoration: none; color: var(--ink);
+        border-radius: var(--radius-col);
+        background: color-mix(in srgb, var(--col) 8%, var(--canvas));
+        border: 1.5px solid color-mix(in srgb, var(--col) 20%, transparent);
+        transition: transform .3s var(--ease-spring), box-shadow .25s var(--ease), background .2s;
+    }
+    .ah-nav::before { content: ""; position: absolute; left: 1.25rem; right: 1.25rem; top: 0; height: 4px; border-radius: 0 0 99px 99px; background: var(--col); }
+    .ah-nav:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--col) 13%, var(--canvas)); box-shadow: var(--shadow-lift); }
+    .ah-nav:active { transform: translateY(0) scale(.98); }
+    .ah-nav__icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: var(--col); color: #fff; box-shadow: 0 3px 0 color-mix(in srgb, var(--col) 55%, #000); transition: transform .35s var(--ease-spring); }
+    [data-theme="dark"] .ah-nav__icon { color: #17131f; }
+    .ah-nav__label { font-weight: 700; flex: 1; min-width: 0; letter-spacing: -.01em; }
+    .ah-nav__go { width: 18px; height: 18px; color: var(--col-ink); transition: transform .25s var(--ease-spring); }
+    .ah-nav:hover .ah-nav__icon { transform: scale(1.1) rotate(-8deg); }
+    .ah-nav:hover .ah-nav__go { transform: translateX(4px); }
+    .ah-nav:focus-visible { outline: var(--focus); outline-offset: 3px; }
 </style>
 
 <div class="ui-container">
 
-    <section class="ah-hero ui-enter" aria-labelledby="ah-title">
+    <section class="ui-hero ah-hero ui-enter" data-particles aria-labelledby="ah-title">
         <div>
             <div class="ui-eyebrow"><span data-greeting>Welcome back</span><span class="ui-js-only">&nbsp;&middot;&nbsp;<time data-ah-today></time></span></div>
-            <h1 class="ui-page-head__title" id="ah-title">Admin Dashboard</h1>
-            <p class="ui-page-head__sub">South Asian University Library Management System &mdash; Overview</p>
+            <h1 class="ui-hero__title ah-hero__title" id="ah-title">Admin <span class="ui-gradient-text">Dashboard</span></h1>
+            <p class="ah-hero__sub">South Asian University Library Management System &mdash; Overview</p>
+            <div class="ah-hero__chips">
+                <span class="ui-chip ui-chip--tangerine">{{ stats.active_loans }} active loans</span>
+                <a class="ah-hero__flag" href="/admin/borrowedbooks" data-count="{{ stats.overdue_loans }}">
+                    <span class="ah-flag--alert ui-chip ui-chip--danger">{{ stats.overdue_loans }} overdue</span>
+                    <span class="ah-flag--ok ui-chip ui-chip--success">Nothing overdue</span>
+                </a>
+            </div>
         </div>
-        <div class="ah-hero__art" aria-hidden="true"><svg><use href="#i-logo"/></svg></div>
+        <div class="ah-preview ui-float-card" aria-hidden="true">
+            <div class="ah-preview__bar"><i></i><i></i><i></i></div>
+            <div class="ah-preview__cols">
+                <div class="ah-preview__col ui-col--lagoon"><span class="ah-preview__card"></span><span class="ah-preview__card"></span><span class="ah-preview__card"></span></div>
+                <div class="ah-preview__col ui-col--tangerine"><span class="ah-preview__card"></span><span class="ah-preview__card"></span></div>
+                <div class="ah-preview__col ui-col--grape"><span class="ah-preview__card"></span><span class="ah-preview__card"></span><span class="ah-preview__card"></span><span class="ah-preview__card"></span></div>
+            </div>
+        </div>
     </section>
 
     <h2 class="ui-section-title ui-mt-0"><svg class="ui-icon" aria-hidden="true"><use href="#i-layers"/></svg>Collection &amp; members</h2>
     <div class="ui-stats" data-stagger>
-        <a class="ui-stat ui-lift" href="/admin/viewstud">
+        <a class="ui-stat ui-stat--lagoon ui-lift" href="/admin/viewstud" style="--lag: .55">
             <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-cap"/></svg></div>
             <div class="ui-stat__body">
                 <div class="ui-stat__value" data-countup>{{ stats.total_students }}</div>
                 <div class="ui-stat__label">Students</div>
             </div>
         </a>
-        <a class="ui-stat ui-stat--violet ui-lift" href="/admin/viewfac">
+        <a class="ui-stat ui-stat--ocean ui-lift" href="/admin/viewfac" style="--lag: .7">
             <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div>
             <div class="ui-stat__body">
                 <div class="ui-stat__value" data-countup>{{ stats.total_faculty }}</div>
                 <div class="ui-stat__label">Faculty Members</div>
             </div>
         </a>
-        <a class="ui-stat ui-stat--success ui-lift" href="/admin/viewbooks">
+        <a class="ui-stat ui-stat--grape ui-lift" href="/admin/viewbooks" style="--lag: .85">
             <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-book"/></svg></div>
             <div class="ui-stat__body">
                 <div class="ui-stat__value" data-countup>{{ stats.total_books }}</div>
                 <div class="ui-stat__label">Book Titles</div>
             </div>
         </a>
-        <a class="ui-stat ui-stat--info ui-lift" href="/admin/viewcopies">
+        <a class="ui-stat ui-stat--grape ui-lift" href="/admin/viewcopies" style="--lag: 1">
             <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></div>
             <div class="ui-stat__body">
                 <div class="ui-stat__value" data-countup>{{ stats.total_copies }}</div>
@@ -113,104 +151,131 @@
     </div>
 
     <h2 class="ui-section-title"><svg class="ui-icon" aria-hidden="true"><use href="#i-swap"/></svg>Circulation &amp; requests</h2>
-    <div class="ah-split">
-        <div class="ui-stats" data-stagger>
-            <a class="ui-stat ui-stat--accent ui-lift" href="/admin/borrowedbooks">
-                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-swap"/></svg></div>
-                <div class="ui-stat__body">
-                    <div class="ui-stat__value" data-countup>{{ stats.active_loans }}</div>
-                    <div class="ui-stat__label">Active Loans</div>
-                </div>
-            </a>
-            <a class="ui-stat ui-stat--danger ui-lift ah-watch" href="/admin/borrowedbooks" data-count="{{ stats.overdue_loans }}">
-                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></div>
-                <div class="ui-stat__body">
-                    <div class="ui-stat__value" data-countup>{{ stats.overdue_loans }}</div>
-                    <div class="ui-stat__label">Overdue Loans</div>
-                    <span class="ah-flag ah-flag--alert ui-pill ui-pill--danger ui-pill--pulse">Needs attention</span>
-                    <span class="ah-flag ah-flag--ok ui-pill ui-pill--success">All clear</span>
-                </div>
-            </a>
-            <a class="ui-stat ui-stat--warning ui-lift ah-watch" href="/admin/memreq" data-count="{{ stats.pending_memreq }}">
-                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-user-plus"/></svg></div>
-                <div class="ui-stat__body">
-                    <div class="ui-stat__value" data-countup>{{ stats.pending_memreq }}</div>
-                    <div class="ui-stat__label">Pending Membership Requests</div>
-                    <span class="ah-flag ah-flag--alert ui-pill ui-pill--warning ui-pill--pulse">Awaiting review</span>
-                    <span class="ah-flag ah-flag--ok ui-pill ui-pill--success">All clear</span>
-                </div>
-            </a>
-            <a class="ui-stat ui-stat--warning ui-lift ah-watch" href="/admin/bookrequests" data-count="{{ stats.pending_bookreq }}">
-                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-request"/></svg></div>
-                <div class="ui-stat__body">
-                    <div class="ui-stat__value" data-countup>{{ stats.pending_bookreq }}</div>
-                    <div class="ui-stat__label">Pending Book Requests</div>
-                    <span class="ah-flag ah-flag--alert ui-pill ui-pill--warning ui-pill--pulse">Awaiting review</span>
-                    <span class="ah-flag ah-flag--ok ui-pill ui-pill--success">All clear</span>
-                </div>
-            </a>
-        </div>
-
-        <section class="ui-card ah-health ui-enter" aria-labelledby="ah-health-title">
-            <div class="ui-card__head"><h3 class="ui-card__title" id="ah-health-title"><svg class="ui-icon" aria-hidden="true"><use href="#i-pie"/></svg>Loan health</h3></div>
-            <div class="ah-health__body">
-                <div class="ah-donut" style="--a: {{ stats.active_loans }}; --o: {{ stats.overdue_loans }};" data-active="{{ stats.active_loans }}" aria-hidden="true">
-                    <div class="ah-donut__hole">
-                        <div class="ah-donut__num" data-countup>{{ stats.overdue_loans }}</div>
-                        <div class="ah-donut__lbl">overdue</div>
-                    </div>
-                </div>
-                <ul class="ah-legend">
-                    <li><span class="ui-dot" style="--tone: var(--success)"></span>Active Loans <strong>{{ stats.active_loans }}</strong></li>
-                    <li><span class="ui-dot" style="--tone: var(--danger)"></span>Overdue Loans <strong>{{ stats.overdue_loans }}</strong></li>
-                </ul>
+    <div class="ui-stats" data-stagger>
+        <a class="ui-stat ui-stat--tangerine ui-lift" href="/admin/borrowedbooks" style="--lag: .55">
+            <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-swap"/></svg></div>
+            <div class="ui-stat__body">
+                <div class="ui-stat__value" data-countup>{{ stats.active_loans }}</div>
+                <div class="ui-stat__label">Active Loans</div>
             </div>
+        </a>
+        <a class="ui-stat ui-stat--danger ui-lift ah-watch" href="/admin/borrowedbooks" data-count="{{ stats.overdue_loans }}" style="--lag: .7; --tone: var(--danger)">
+            <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></div>
+            <div class="ui-stat__body">
+                <div class="ui-stat__value" data-countup>{{ stats.overdue_loans }}</div>
+                <div class="ui-stat__label">Overdue Loans</div>
+                <span class="ah-flag ah-flag--alert ui-pill ui-pill--danger ui-pill--pulse">Needs attention</span>
+                <span class="ah-flag ah-flag--ok ui-pill ui-pill--success">All clear</span>
+            </div>
+        </a>
+        <a class="ui-stat ui-stat--sunny ui-lift ah-watch" href="/admin/memreq" data-count="{{ stats.pending_memreq }}" style="--lag: .85">
+            <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-user-plus"/></svg></div>
+            <div class="ui-stat__body">
+                <div class="ui-stat__value" data-countup>{{ stats.pending_memreq }}</div>
+                <div class="ui-stat__label">Pending Membership Requests</div>
+                <span class="ah-flag ah-flag--alert ui-pill ui-pill--warning ui-pill--pulse">Awaiting review</span>
+                <span class="ah-flag ah-flag--ok ui-pill ui-pill--success">All clear</span>
+            </div>
+        </a>
+        <a class="ui-stat ui-stat--bubble ui-lift ah-watch" href="/admin/bookrequests" data-count="{{ stats.pending_bookreq }}" style="--lag: 1">
+            <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-request"/></svg></div>
+            <div class="ui-stat__body">
+                <div class="ui-stat__value" data-countup>{{ stats.pending_bookreq }}</div>
+                <div class="ui-stat__label">Pending Book Requests</div>
+                <span class="ah-flag ah-flag--alert ui-pill ui-pill--warning ui-pill--pulse">Awaiting review</span>
+                <span class="ah-flag ah-flag--ok ui-pill ui-pill--success">All clear</span>
+            </div>
+        </a>
+    </div>
+
+    <h2 class="ui-section-title" id="ah-glance"><svg class="ui-icon" aria-hidden="true"><use href="#i-mark"/></svg>Library at a glance</h2>
+    <div class="ui-board ah-board" role="region" aria-labelledby="ah-glance">
+        <section class="ui-col ui-col--lagoon" aria-labelledby="ah-c1" style="--i: 0">
+            <header class="ui-col__head"><span class="ui-col__dot"><svg aria-hidden="true"><use href="#i-users"/></svg></span><h3 class="ui-col__title" id="ah-c1">Members</h3></header>
+            <ol class="ui-col__list">
+                <li><a class="ui-bcard ah-card" href="/admin/viewstud"><svg class="ah-card__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="ah-card__num" data-countup>{{ stats.total_students }}</div><div class="ah-card__lbl">Students</div></a></li>
+                <li><a class="ui-bcard ah-card" href="/admin/viewfac"><svg class="ah-card__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="ah-card__num" data-countup>{{ stats.total_faculty }}</div><div class="ah-card__lbl">Faculty Members</div></a></li>
+            </ol>
+        </section>
+        <section class="ui-col ui-col--grape" aria-labelledby="ah-c2" style="--i: 1">
+            <header class="ui-col__head"><span class="ui-col__dot"><svg aria-hidden="true"><use href="#i-book"/></svg></span><h3 class="ui-col__title" id="ah-c2">Catalogue</h3></header>
+            <ol class="ui-col__list">
+                <li><a class="ui-bcard ah-card" href="/admin/viewbooks"><svg class="ah-card__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="ah-card__num" data-countup>{{ stats.total_books }}</div><div class="ah-card__lbl">Book Titles</div></a></li>
+                <li><a class="ui-bcard ah-card" href="/admin/viewcopies"><svg class="ah-card__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="ah-card__num" data-countup>{{ stats.total_copies }}</div><div class="ah-card__lbl">Total Copies</div></a></li>
+            </ol>
+        </section>
+        <section class="ui-col ui-col--tangerine" aria-labelledby="ah-c3" style="--i: 2">
+            <header class="ui-col__head"><span class="ui-col__dot"><svg aria-hidden="true"><use href="#i-swap"/></svg></span><h3 class="ui-col__title" id="ah-c3">Circulation</h3></header>
+            <ol class="ui-col__list">
+                <li><a class="ui-bcard ah-card" href="/admin/borrowedbooks" aria-label="Loan health: {{ stats.overdue_loans }} overdue of {{ stats.active_loans }} active loans">
+                    <div class="ah-card__lbl ui-mb-1">Loan health</div>
+                    <div class="ah-health">
+                        <div class="ah-donut" style="--a: {{ stats.active_loans }}; --o: {{ stats.overdue_loans }};" data-active="{{ stats.active_loans }}" aria-hidden="true">
+                            <div class="ah-donut__hole">
+                                <div class="ah-donut__num" data-countup>{{ stats.overdue_loans }}</div>
+                                <div class="ah-donut__lbl">overdue</div>
+                            </div>
+                        </div>
+                        <ul class="ah-legend" aria-hidden="true">
+                            <li><span class="ui-dot" style="--tone: var(--done)"></span>Active <strong>{{ stats.active_loans }}</strong></li>
+                            <li><span class="ui-dot" style="--tone: var(--danger)"></span>Overdue <strong>{{ stats.overdue_loans }}</strong></li>
+                        </ul>
+                    </div>
+                </a></li>
+            </ol>
+        </section>
+        <section class="ui-col ui-col--bubble" aria-labelledby="ah-c4" style="--i: 3">
+            <header class="ui-col__head"><span class="ui-col__dot"><svg aria-hidden="true"><use href="#i-request"/></svg></span><h3 class="ui-col__title" id="ah-c4">Requests</h3></header>
+            <ol class="ui-col__list">
+                <li><a class="ui-bcard ah-card" href="/admin/memreq"><svg class="ah-card__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="ah-card__num" data-countup>{{ stats.pending_memreq }}</div><div class="ah-card__lbl">Membership requests pending</div></a></li>
+                <li><a class="ui-bcard ah-card" href="/admin/bookrequests"><svg class="ah-card__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="ah-card__num" data-countup>{{ stats.pending_bookreq }}</div><div class="ah-card__lbl">Book requests pending</div></a></li>
+            </ol>
         </section>
     </div>
 
     <h2 class="ui-section-title"><svg class="ui-icon" aria-hidden="true"><use href="#i-home"/></svg>Quick Navigation</h2>
-    <div class="ui-grid-auto" style="--min: 230px;" data-stagger>
-        <a href="/admin/memreq" class="ui-card ui-card--link ah-nav ah-t-warning">
+    <div class="ah-navgrid" data-stagger>
+        <a href="/admin/memreq" class="ah-nav ui-col--sunny">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-user-plus"/></svg></span>
             <span class="ah-nav__label">Membership Requests</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/viewfac" class="ui-card ui-card--link ah-nav ah-t-violet">
+        <a href="/admin/viewfac" class="ah-nav ui-col--ocean">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-users"/></svg></span>
             <span class="ah-nav__label">Faculty Members</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/viewstud" class="ui-card ui-card--link ah-nav">
+        <a href="/admin/viewstud" class="ah-nav ui-col--lagoon">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-cap"/></svg></span>
             <span class="ah-nav__label">Students</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/viewbooks" class="ui-card ui-card--link ah-nav ah-t-success">
+        <a href="/admin/viewbooks" class="ah-nav ui-col--grape">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-book"/></svg></span>
             <span class="ah-nav__label">Books</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/borrowedbooks" class="ui-card ui-card--link ah-nav ah-t-accent">
+        <a href="/admin/borrowedbooks" class="ah-nav ui-col--tangerine">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-swap"/></svg></span>
             <span class="ah-nav__label">Borrowed Books</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/bookrequests" class="ui-card ui-card--link ah-nav ah-t-danger">
+        <a href="/admin/bookrequests" class="ah-nav ui-col--bubble">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-request"/></svg></span>
             <span class="ah-nav__label">Book Requests</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/genrep" class="ui-card ui-card--link ah-nav ah-t-info">
+        <a href="/admin/genrep" class="ah-nav ui-col--lagoon">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-bar"/></svg></span>
             <span class="ah-nav__label">Reports: Stock Analysis</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/genrep2" class="ui-card ui-card--link ah-nav ah-t-info">
+        <a href="/admin/genrep2" class="ah-nav ui-col--ocean">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-pie"/></svg></span>
             <span class="ah-nav__label">Reports: Usage Patterns</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="/admin/policy" class="ui-card ui-card--link ah-nav">
+        <a href="/admin/policy" class="ah-nav ui-col--violet">
             <span class="ah-nav__icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-sliders"/></svg></span>
             <span class="ah-nav__label">Library Policy Settings</span>
             <svg class="ah-nav__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

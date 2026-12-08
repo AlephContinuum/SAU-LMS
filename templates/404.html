@@ -9,7 +9,19 @@
     <link href="/static/css/admin.css" rel="stylesheet">
     <script src="/static/js/ui.js" defer></script>
     <style>
-        .err-eyebrow { background: var(--primary-soft); color: var(--primary-soft-text); }
+        /* Playground floor + dashed empty-state panel (Trello Dashboard EmptyState) */
+        body.ui-auth { background: var(--canvas) var(--bg-pattern); background-size: 22px 22px; background-attachment: fixed; }
+        .error-card { max-width: 540px; padding: clamp(.75rem, 3vw, 1.25rem); border-radius: 28px; }
+        .err-panel { padding: clamp(1.25rem, 5vw, 2rem) clamp(1rem, 4vw, 1.75rem); border: 2px dashed var(--line-strong); border-radius: var(--radius-col); }
+        .err-brand { display: inline-flex; align-items: center; gap: .55rem; margin-bottom: 1rem; color: var(--text); font-weight: 800; letter-spacing: -.02em; }
+        .err-brand .ui-logo { width: 30px; height: 30px; }
+        .err-brand .ui-logo rect { animation: err-bars 2.6s var(--ease-spring) infinite; }
+        .err-brand .ui-logo .b2 { animation-delay: .18s; }
+        .err-brand .ui-logo .b3 { animation-delay: .36s; }
+        @keyframes err-bars { 0%, 55%, 100% { transform: scaleY(1); } 20% { transform: scaleY(.65); } 38% { transform: scaleY(1.18); } }
+        /* ink tokens keep the big code >= 3:1 on paper in both themes */
+        .error-code { background-image: linear-gradient(100deg, var(--violet-ink), var(--lagoon-ink)); }
+        .err-eyebrow { background: color-mix(in srgb, var(--lagoon) 14%, var(--paper)); color: var(--lagoon-ink); }
         .err-band { fill: var(--accent); }
         .err-cheek { fill: #f9a8d4; opacity: .55; }
         .err-glass-rim { fill: none; stroke: var(--accent); stroke-width: 6; }
@@ -25,11 +37,13 @@
         @keyframes err-search { 0%, 100% { transform: rotate(-14deg) translate(0, 0); } 50% { transform: rotate(18deg) translate(-6px, 4px); } }
         @keyframes err-drift { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-10px); opacity: 1; } }
         @keyframes err-wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-9deg) scale(1.05); } 60% { transform: rotate(7deg); } }
-        @media (prefers-reduced-motion: reduce) { .err-book, .err-glass, .err-q1, .err-q2 { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .err-book, .err-glass, .err-q1, .err-q2, .err-brand .ui-logo rect { animation: none !important; } }
     </style>
 </head>
 <body class="ui-auth">
     <div class="error-card">
+        <div class="err-panel">
+        <div class="err-brand"><svg class="ui-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="b1" x="6" y="7" width="5.5" height="16" rx="2.75" fill="#7c5cff"/><rect class="b2" x="13.25" y="7" width="5.5" height="10" rx="2.75" fill="#ff7a45"/><rect class="b3" x="20.5" y="7" width="5.5" height="19" rx="2.75" fill="#10a99b"/></svg>SAU Library</div>
         <svg class="err-art" viewBox="0 0 240 190" role="img" aria-label="A lost book searching with a magnifying glass" tabindex="0">
             <text class="err-q err-q1" x="22" y="58" font-size="30">?</text>
             <text class="err-q err-q2" x="200" y="44" font-size="22">?</text>
@@ -71,6 +85,7 @@
             {% endif %}
         </div>
         <p class="err-hint ui-js-only">Psst: poke the book.</p>
+        </div>
     </div>
     <script>
     (function () {

@@ -6,15 +6,15 @@
         <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
     </defs></svg>
 
-    <div class="ui-page-head ui-enter">
+    <div class="ui-page-head ui-col--grape ui-enter">
         <div>
             <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-layers"/></svg>Catalogue</div>
-            <h1 class="ui-page-head__title">Book Copies</h1>
+            <h1 class="ui-page-head__title">Book <span class="ui-gradient-text">Copies</span></h1>
             <p class="ui-page-head__sub">Each physical copy on the shelves and where it is right now. Filter by status or search for a copy.</p>
         </div>
     </div>
 
-    <div id="data" data-grid-name="Book copies" data-chips="Available Issued Lost">
+    <div id="data" data-grid-name="Book copies" data-chips="Available Issued Lost" data-board-fields="ISBN|Acquisition Date">
         <div id="col-names">
             {% for col in cols %}
                 <div class="col-name">{{ col }}</div>

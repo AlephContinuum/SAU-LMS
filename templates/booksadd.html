@@ -12,18 +12,15 @@
     </svg>
 
     <div class="ui-container" style="max-width:820px">
-        <div class="ui-page-head">
-            <div style="display:flex;align-items:center;gap:1rem">
-                <div class="ui-stat__icon" style="--tone:var(--primary);--tone-soft:var(--primary-soft)"><svg aria-hidden="true"><use href="#i-book"/></svg></div>
+        <form method="POST" action="/admin/viewbooks/new" class="ui-form-card pg-form ui-col--grape" style="max-width:none" data-confetti>
+            <header class="pg-form__head">
+                <div class="ui-stat__icon"><svg aria-hidden="true"><use href="#i-book"/></svg></div>
                 <div>
                     <div class="ui-eyebrow">Catalogue</div>
                     <h1 class="ui-page-head__title">Add a new book</h1>
                     <p class="ui-page-head__sub">Fill in the title details. You can add physical copies from the Books list afterwards.</p>
                 </div>
-            </div>
-        </div>
-
-        <form method="POST" action="/admin/viewbooks/new" class="ui-form-card" style="max-width:none" data-confetti>
+            </header>
             <div id="login-input-container" class="ui-form-grid" style="display:grid">
                 <div class="field">
                     <label for="isbn">ISBN</label>
@@ -64,7 +61,7 @@
             </div>
             <div class="ui-form-actions">
                 <button class="ui-btn ui-btn--primary" type="submit">Add book</button>
-                <a href="/admin/viewbooks"><button class="ui-btn ui-btn--ghost" type="button">Cancel</button></a>
+                <a href="/admin/viewbooks"><button class="ui-btn ui-btn--outline" type="button">Cancel</button></a>
             </div>
         </form>
     </div>

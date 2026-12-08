@@ -13,141 +13,131 @@
         /* Portal-only styles. Shared look lives in /static/css/ui.css. */
         .portal-container { gap: var(--gap); }
 
-        /* hero */
-        .pt-hero {
-            position: relative; overflow: hidden; isolation: isolate;
-            display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
-            padding: clamp(1.4rem, 4vw, 2.4rem);
-            border-radius: var(--radius-xl); color: #fff;
-            background:
-                radial-gradient(520px 260px at 100% 0%, rgba(245, 158, 11, .38), transparent 62%),
-                radial-gradient(420px 240px at 0% 120%, rgba(236, 72, 153, .25), transparent 60%),
-                linear-gradient(135deg, #312e81 0%, #4338ca 48%, #6d28d9 100%);
-            box-shadow: var(--shadow-lg);
-            animation: ui-pop .5s var(--ease-bounce) both;
-        }
-        [data-theme="dark"] .pt-hero {
-            border: 1px solid var(--border);
-            background:
-                radial-gradient(520px 260px at 100% 0%, rgba(251, 191, 36, .18), transparent 62%),
-                radial-gradient(420px 240px at 0% 120%, rgba(236, 72, 153, .14), transparent 60%),
-                linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
-        }
-        .pt-hero::before {
-            content: ""; position: absolute; z-index: -1; inset: 0;
-            background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .12) 1px, transparent 0);
-            background-size: 20px 20px; mask-image: linear-gradient(90deg, transparent, #000 70%);
-            -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%);
-        }
+        /* hero: paper block on the dot floor (ui-hero), gradient name, floating mini board */
+        .pt-hero { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; animation: ui-rise .5s var(--ease-out-soft) both; }
         .pt-hero__text { min-width: 0; }
-        .pt-hero__eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fde68a; }
-        .pt-hero__eyebrow svg { width: 16px; height: 16px; }
-        .pt-hero__title { margin: .35rem 0 .45rem; color: #fff; font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.35rem); line-height: 1.15; overflow-wrap: anywhere; }
-        .pt-hero__name { background: linear-gradient(90deg, #fde68a, #fbcfe8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .pt-hero__sub { max-width: 56ch; color: rgba(255, 255, 255, .86); font-size: .98rem; }
-        .pt-hero__meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
-        .pt-chip {
-            display: inline-flex; align-items: center; gap: .4rem;
-            padding: .3rem .75rem; border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22);
-            color: #fff; font-size: .82rem; font-weight: 700;
-            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-        }
-        .pt-chip svg { width: 15px; height: 15px; }
-        .pt-chip kbd { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .3); color: #fff; }
-        .pt-hero__art { flex-shrink: 0; width: clamp(150px, 22vw, 220px); height: auto; overflow: visible; }
-        .pt-spine { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .35s var(--ease-bounce); }
-        .pt-hero:hover .pt-spine:nth-of-type(1) { transform: translateY(-8px) rotate(-3deg); }
-        .pt-hero:hover .pt-spine:nth-of-type(3) { transform: translateY(-12px); }
-        .pt-books { animation: ui-float 5s ease-in-out infinite; }
-        .pt-twinkle { transform-box: fill-box; transform-origin: center; animation: pt-twinkle 2.4s ease-in-out infinite; }
-        .pt-twinkle--2 { animation-delay: 1.1s; }
-        @keyframes pt-twinkle { 0%, 100% { opacity: .35; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
-        @media (max-width: 640px) { .pt-hero__art { display: none; } }
+        .pt-hero .ui-eyebrow svg { width: 15px; height: 15px; color: var(--violet); }
+        .pt-hero__title { margin: .45rem 0 .55rem; color: var(--ink); font-size: clamp(1.8rem, 4.5vw, 2.9rem); overflow-wrap: anywhere; }
+        .pt-hero__sub { max-width: 56ch; color: var(--ink-soft); font-size: 1rem; }
+        .pt-hero__meta { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.1rem; }
+        .pt-hero__meta .ui-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; font-size: .8rem; font-weight: 700; }
+        .pt-hero__meta svg { width: 14px; height: 14px; }
+        .pt-hero__meta kbd { font-size: .72rem; }
+        /* decorative floating "my shelf" board, like the Trello landing preview card */
+        .pt-mini { flex-shrink: 0; width: 230px; padding: .8rem; border-radius: var(--radius-col); background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow-lift); rotate: 2deg; }
+        .pt-mini__bar { display: flex; gap: 5px; margin-bottom: .6rem; }
+        .pt-mini__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
+        .pt-mini__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+        .pt-mini__col { padding: .4rem .3rem; border-radius: 12px; background: color-mix(in srgb, var(--col) 10%, var(--canvas)); display: flex; flex-direction: column; gap: .3rem; }
+        .pt-mini__col b { height: 5px; width: 60%; margin: 0 auto .1rem; border-radius: 99px; background: var(--col); }
+        .pt-mini__col span { height: 22px; border-radius: 7px; background: var(--paper); box-shadow: inset 3px 0 0 var(--col), var(--shadow-sticker); }
+        .pt-mini__col span:nth-child(3) { height: 30px; }
+        .pt-hero:hover .pt-mini { rotate: -1deg; }
+        .pt-mini { transition: rotate .5s var(--ease-spring); }
+        @media (max-width: 760px) { .pt-mini { display: none; } }
 
-        /* tabs with sliding indicator (indicator added by the script below) */
+        /* tabs: segmented pill control with a sliding ink indicator (indicator added by the script below) */
         .portal-nav { position: relative; isolation: isolate; display: flex; width: 100%; margin-bottom: 0; }
         .portal-nav-item { position: relative; z-index: 1; flex: 1 1 auto; justify-content: center; }
-        .pt-fr { padding: .05rem .45rem; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text-muted); font-size: .68rem; font-weight: 700; transition: background var(--dur), color var(--dur); }
-        .portal-nav-item.active .pt-fr { background: rgba(255, 255, 255, .22); color: inherit; }
+        .pt-fr { padding: .05rem .45rem; border-radius: var(--radius-pill); background: var(--canvas); color: var(--ink-mute); font-size: .68rem; font-weight: 700; transition: background var(--dur), color var(--dur); }
+        .portal-nav-item.active .pt-fr { background: color-mix(in srgb, var(--canvas) 20%, transparent); color: inherit; }
         .pt-tabs-ind {
             position: absolute; z-index: 0; top: 0; left: 0; width: 0; height: 0;
-            border-radius: 9px; background: var(--primary); pointer-events: none;
-            box-shadow: 0 6px 16px -6px rgba(67, 56, 202, .65);
-            transition: transform .5s var(--ease-bounce), width .5s var(--ease-bounce), height .3s var(--ease);
+            border-radius: var(--radius-pill); background: var(--ink); pointer-events: none;
+            box-shadow: 0 3px 0 var(--press);
+            transition: transform .5s var(--ease-spring), width .5s var(--ease-spring), height .3s var(--ease);
         }
         .pt-tabs-js .portal-nav-item.active { background: transparent; animation: none; }
         .pt-tabs-js .portal-nav-item.active:not(:focus-visible) { box-shadow: none; }
-        .pt-tabs-js.is-moving .portal-nav-item.active:not(.is-target) { color: var(--text-muted); }
-        .pt-tabs-js.is-moving .portal-nav-item.active:not(.is-target) .pt-fr { background: var(--surface-3); }
-        .pt-tabs-js .portal-nav-item.is-target { color: var(--on-primary); }
-        .pt-tabs-js .portal-nav-item.is-target .pt-fr { background: rgba(255, 255, 255, .22); color: inherit; }
+        .pt-tabs-js.is-moving .portal-nav-item.active:not(.is-target) { color: var(--ink-soft); }
+        .pt-tabs-js.is-moving .portal-nav-item.active:not(.is-target) .pt-fr { background: var(--canvas); color: var(--ink-mute); }
+        .pt-tabs-js .portal-nav-item.is-target { color: var(--canvas); }
+        .pt-tabs-js .portal-nav-item.is-target .pt-fr { background: color-mix(in srgb, var(--canvas) 20%, transparent); color: inherit; }
         .pt-panel { display: flex; flex-direction: column; gap: var(--gap); outline: none; transition: opacity .25s var(--ease), transform .25s var(--ease); }
         .pt-panel.is-leaving { opacity: .45; transform: translateY(6px); pointer-events: none; }
 
-        /* card heads */
+        /* card heads: solid identity tile that presses into the paper (colour from .ui-col--*) */
         .pt-card__head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
-        .pt-card__icon { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; background: var(--primary-soft); color: var(--primary); transition: transform .4s var(--ease-bounce); }
-        .pt-card__icon svg { width: 24px; height: 24px; }
+        .pt-card__icon {
+            display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0;
+            border-radius: var(--radius-card); background: var(--col); color: #fff;
+            box-shadow: 0 3px 0 color-mix(in srgb, var(--col) 55%, #000);
+            transition: transform .4s var(--ease-spring);
+        }
+        .pt-card__icon svg { width: 23px; height: 23px; }
         .portal-card:hover .pt-card__icon { transform: rotate(-8deg) scale(1.06); }
-        .pt-card__icon--accent { background: var(--accent-soft); color: var(--accent-text); }
-        .pt-card__icon--success { background: var(--success-soft); color: var(--success-text); }
-        .pt-card__icon--info { background: var(--info-soft); color: var(--info-text); }
-        .portal-card .pt-card__head h2 { display: block; margin: 0 0 .2rem; padding: 0; border: 0; font-family: var(--font-display); }
-        .pt-card__sub { color: var(--text-muted); font-size: .93rem; max-width: 78ch; }
+        .portal-card .pt-card__head h2 { display: block; margin: 0 0 .2rem; padding: 0; border: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+        .pt-card__sub { color: var(--ink-mute); font-size: .93rem; max-width: 78ch; }
 
         /* catalogue search */
         .pt-search { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-bottom: 1.1rem; }
         .pt-search__box { flex: 1 1 260px; min-width: 0; }
         .pt-search__box input { padding-top: .85rem !important; padding-bottom: .85rem !important; border-radius: var(--radius-pill) !important; font-size: 1rem !important; }
-        .pt-search button { border-radius: var(--radius-pill); }
         .pt-search > a { display: inline-flex; }
-        .pt-results-for { flex-basis: 100%; color: var(--text-muted); font-size: .9rem; }
+        .pt-results-for { flex-basis: 100%; color: var(--ink-mute); font-size: .9rem; }
         .pt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .8rem; }
-        .pt-chips__label { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-right: .2rem; }
+        .pt-chips__label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); margin-right: .2rem; }
         .pt-chip-btn {
             display: inline-flex; align-items: center; gap: .35rem;
             padding: .32rem .75rem; border-radius: var(--radius-pill);
-            border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+            border: 1.5px solid color-mix(in srgb, var(--col, var(--line-strong)) 40%, var(--line));
+            background: color-mix(in srgb, var(--col, var(--paper)) 10%, var(--paper)); color: var(--col-ink, var(--ink));
             font-size: .82rem; font-weight: 700; cursor: pointer;
-            transition: background var(--dur), color var(--dur), border-color var(--dur), transform .2s var(--ease-bounce);
+            box-shadow: 0 2px 0 color-mix(in srgb, var(--col, var(--ink)) 25%, transparent);
+            transition: background var(--dur), color var(--dur), border-color var(--dur), transform .2s var(--ease-spring), box-shadow .15s;
         }
-        .pt-chip-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .pt-chip-btn small { color: inherit; opacity: .7; font-size: .72rem; }
-        .pt-chip-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-        .pt-chip-btn--fun { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
-        .pt-chip-btn--fun svg { width: 15px; height: 15px; transition: transform .5s var(--ease-bounce); }
+        .pt-chip-btn:hover { transform: translateY(-2px); border-color: var(--col, var(--ink)); }
+        .pt-chip-btn:active { transform: translateY(1px); box-shadow: none; }
+        .pt-chip-btn small { color: inherit; opacity: .8; font-size: .72rem; }
+        .pt-chip-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--canvas); box-shadow: 0 2px 0 var(--press); }
+        .pt-chip-btn--fun { --col: var(--tangerine); --col-ink: var(--tangerine-ink); }
+        .pt-chip-btn--fun svg { width: 15px; height: 15px; transition: transform .5s var(--ease-spring); }
         .pt-chip-btn--fun:hover svg { transform: rotate(180deg) scale(1.15); }
 
-        /* book covers (letter + colour painted by the script) */
+        /* book covers: identity tint + solid spine, letter in the ink partner (colour class set by the script) */
         .pt-book { display: inline-flex; align-items: center; gap: .7rem; min-width: 0; }
-        .pt-book__title { font-weight: 700; color: var(--text); }
+        .pt-book__title { font-weight: 700; color: var(--ink); }
         .pt-cover {
-            --h: 245;
             display: grid; place-items: center; flex-shrink: 0;
-            width: 30px; height: 40px; border-radius: 3px 7px 7px 3px;
-            background: linear-gradient(140deg, hsl(var(--h) 62% 46%), hsl(calc(var(--h) + 40) 66% 36%));
-            box-shadow: inset 3px 0 0 rgba(0, 0, 0, .22), inset -1px 0 0 rgba(255, 255, 255, .18), var(--shadow-xs);
-            color: #fff; font-family: var(--font-display); font-weight: 700; font-size: .95rem;
-            transition: transform .35s var(--ease-bounce);
+            width: 30px; height: 40px; border-radius: 3px 8px 8px 3px;
+            background: color-mix(in srgb, var(--col, var(--grape)) 16%, var(--paper));
+            box-shadow: inset 5px 0 0 var(--col, var(--grape)), var(--shadow-sticker);
+            color: var(--col-ink, var(--grape-ink)); font-weight: 800; font-size: .95rem; padding-left: 4px;
+            transition: transform .35s var(--ease-spring);
         }
         .pt-cover::before { content: attr(data-l); }
-        #data .row:hover .pt-cover { transform: rotate(-7deg) scale(1.1); }
-        .pt-cover--lg { width: 58px; height: 78px; font-size: 1.7rem; border-radius: 4px 10px 10px 4px; }
-        .pt-tag { display: inline-block; padding: .12rem .55rem; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+        #data .row:hover .pt-cover, .ui-bcard:hover .pt-cover { transform: rotate(-7deg) scale(1.1); }
+        .pt-cover--lg { width: 58px; height: 78px; font-size: 1.7rem; border-radius: 4px 12px 12px 4px; box-shadow: inset 8px 0 0 var(--col, var(--grape)), var(--shadow-lift); padding-left: 8px; }
+        .pt-tag { display: inline-block; padding: .12rem .55rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--col, var(--ink-mute)) 14%, var(--paper)); color: var(--col-ink, var(--ink-soft)); font-size: .8rem; font-weight: 600; }
         .pt-tag:empty { display: none; }
 
         /* availability meter: width from the rendered copy counts */
         .pt-avail { display: inline-flex; align-items: center; gap: .55rem; }
         .pt-avail__n { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-        .pt-meter { display: inline-block; width: 64px; height: 7px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+        .pt-meter { display: inline-block; width: 64px; height: 7px; border-radius: var(--radius-pill); background: var(--line); overflow: hidden; }
         .pt-meter > span {
             display: block; height: 100%; border-radius: inherit;
             width: calc(min(var(--a, 0), var(--t, 0)) / max(var(--t, 1), 1) * 100%);
-            background: linear-gradient(90deg, var(--success), #22c55e);
-            transform-origin: 0 50%; animation: pt-fill .9s .2s var(--ease) both;
+            background: var(--done);
+            transform-origin: 0 50%; animation: pt-fill .9s .2s var(--ease-out-soft) both;
         }
         @keyframes pt-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+        /* board view (built by ui.js from the rows; the script below only adds covers and chips to its cards) */
+        .pt-board .ui-bcard__top { align-items: center; }
+        .pt-board .ui-bcard__top .pt-cover { width: 34px; height: 46px; }
+        .pt-board .ui-bcard__chips .ui-chip { font-weight: 700; }
+        .pt-board--catalogue .ui-col { flex: 1 1 296px; }
+        .pt-board--catalogue .ui-col:first-child { flex: 3 1 420px; }
+        .pt-board--catalogue .ui-col__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); align-content: start; gap: .6rem; }
+        .pt-board--catalogue .ui-col__list > li { min-width: 0; }
+        .pt-board--catalogue .ui-bcard { height: 100%; }
+        .pt-board--catalogue .ui-bcard::before { top: 0; bottom: 0; width: 5px; border-radius: 0; opacity: 1; } /* subject spine */
+        .pt-board--loans .ui-col, .pt-board--requests .ui-col { flex: 1 1 280px; }
+        .pt-board--loans .ui-bcard__fields dd { white-space: nowrap; } /* dates and ids only */
+        .ui-bcard.pt-bcard--returned .ui-bcard__title { color: var(--ink-soft); }
+        .ui-bcard.pt-bcard--returned .pt-cover { filter: grayscale(.7); opacity: .75; }
+        @media (max-width: 640px) { .pt-board .ui-col, .pt-board--catalogue .ui-col:first-child { flex: 0 0 86vw; } }
 
         /* explicit column tracks so header and rows line up and titles get room */
         #data[data-pt-catalogue] > #col-names, #data[data-pt-catalogue] > .row { grid-template-columns: minmax(140px, 1fr) minmax(240px, 2.2fr) minmax(140px, 1.3fr) minmax(115px, 1fr) 70px 90px minmax(125px, 1fr) minmax(125px, 1fr); }
@@ -157,7 +147,7 @@
 
         /* loans */
         .pt-stats { margin-bottom: 0; }
-        .pt-stat-note { display: inline-flex; align-items: center; gap: .35rem; margin-top: .25rem; font-size: .74rem; font-weight: 700; color: var(--text-muted); }
+        .pt-stat-note { display: inline-flex; align-items: center; gap: .35rem; margin-top: .25rem; font-size: .74rem; font-weight: 700; color: var(--ink-mute); }
         .pt-stat-note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
         .pt-stat--alert .ui-stat__icon { animation: pt-throb 1.8s ease-in-out infinite; }
         @keyframes pt-throb { 0%, 100% { transform: none; } 50% { transform: scale(1.1) rotate(-6deg); } }
@@ -172,7 +162,7 @@
         #data .row.pt-row--overdue { background: color-mix(in srgb, var(--danger-soft) 70%, transparent); box-shadow: inset 4px 0 0 var(--danger); }
         #data .row.pt-row--overdue:hover { background: var(--danger-soft); }
         #data .row.pt-row--soon { box-shadow: inset 4px 0 0 var(--warning); }
-        #data .row.pt-row--returned .pt-book__title { color: var(--text-muted); }
+        #data .row.pt-row--returned .pt-book__title { color: var(--ink-soft); }
         #data .row.pt-row--returned .pt-cover { filter: grayscale(.7); opacity: .75; }
         @media (max-width: 640px) {
             .ui-grid-ready .row.pt-row--overdue { border-left: 4px solid var(--danger) !important; }
@@ -185,18 +175,18 @@
         .pt-req button[type="submit"] svg { width: 18px; height: 18px; }
         .pt-slip {
             position: relative; width: 290px; padding: 1.2rem 1.25rem;
-            border-radius: var(--radius-lg); background: var(--surface-2);
-            border: 2px dashed var(--border-strong);
-            transition: transform .4s var(--ease-bounce), border-color .3s, box-shadow .3s;
+            border-radius: var(--radius-col); background: color-mix(in srgb, var(--tangerine) 6%, var(--canvas));
+            border: 2px dashed var(--line-strong);
+            transition: transform .4s var(--ease-spring), border-color .3s, box-shadow .3s, background .3s;
         }
-        .pt-slip.is-ready { border-style: solid; border-color: var(--primary); box-shadow: var(--shadow-md); transform: rotate(-1.5deg); }
+        .pt-slip.is-ready { border-style: solid; border-color: var(--line); background: var(--paper); box-shadow: var(--shadow-lift); transform: rotate(-1.5deg); }
         .pt-slip.is-sent { animation: pt-send .7s var(--ease) forwards; }
         @keyframes pt-send { to { opacity: 0; transform: translateY(-40px) rotate(-6deg) scale(.95); } }
-        .pt-slip__label { margin-bottom: .9rem; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+        .pt-slip__label { margin-bottom: .9rem; }
         .pt-slip__book { display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem; }
-        .pt-slip__title { font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
-        .pt-slip__author { margin-top: .15rem; color: var(--text-muted); font-size: .88rem; overflow-wrap: anywhere; }
-        .pt-slip .is-ph { color: var(--text-subtle); font-style: italic; }
+        .pt-slip__title { font-weight: 800; letter-spacing: -.01em; font-size: 1.08rem; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+        .pt-slip__author { margin-top: .15rem; color: var(--ink-mute); font-size: .88rem; overflow-wrap: anywhere; }
+        .pt-slip .is-ph { color: var(--ink-mute); font-style: italic; }
         .pt-slip__foot { display: flex; flex-wrap: wrap; gap: .45rem; }
         .badge-pending::before { animation: ui-pulse 1.6s var(--ease) infinite; }
         @media (max-width: 860px) {
@@ -208,9 +198,13 @@
         .pt-empty .ui-btn { margin-top: .5rem; }
         #data .row.pt-flash { animation: pt-flash 1.1s var(--ease) 3; }
         @keyframes pt-flash { 0%, 100% { background: transparent; } 50% { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); } }
+        /* .ui-board prefix: must beat ".ui-board.is-static .ui-bcard { animation: none }" on redrawn boards */
+        .ui-board .ui-bcard.pt-flash { animation: ui-land .55s var(--ease-out-soft), pt-ring 1.1s var(--ease) 3; }
+        @keyframes pt-ring { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--tangerine) 45%, transparent), var(--shadow-lift); } }
 
         @media (max-width: 640px) { .ui-grid-ready .row > div > * { justify-self: start; } }
         @media (max-width: 600px) {
+            .portal-nav { border-radius: var(--radius-col); } /* tabs wrap to rows here; a pill outline turns into an oval */
             .portal-nav-item { padding: .55rem .7rem; font-size: .84rem; }
         }
     </style>
@@ -242,8 +236,8 @@
     <header id="header">
         <div class="ui-header__left">
             <a class="ui-brand" href="/portal" aria-label="SAU Library, member portal home">
-                <span class="ui-brand__logo"><svg aria-hidden="true"><use href="#p-logo"/></svg></span>
-                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">Member Portal</span></span>
+                <span class="ui-brand__logo"><svg class="ui-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="b1" x="6" y="7" width="5.5" height="16" rx="2.75" fill="#7c5cff"/><rect class="b2" x="13.25" y="7" width="5.5" height="10" rx="2.75" fill="#ff7a45"/><rect class="b3" x="20.5" y="7" width="5.5" height="19" rx="2.75" fill="#10a99b"/></svg></span>
+                <span class="ui-brand__name">SAU Library<span class="ui-brand__sub">member portal</span></span>
             </a>
         </div>
         <div class="ui-header__right">
@@ -253,7 +247,7 @@
                 <span class="ui-avatar" aria-hidden="true" data-initials="{{ username }}"><svg class="ui-icon" style="width:18px;height:18px"><use href="#p-cap"/></svg></span>
                 <span class="ui-user__text">
                     <span class="ui-user__greet">Member ID: {{ member_id }}</span>
-                    <span class="ui-user__name">{{ username }} <span class="ui-sr-only">logged in as</span> <span class="ui-pill ui-pill--primary ui-hide-sm">{{ user_type }}</span></span>
+                    <span class="ui-user__name">{{ username }} <span class="ui-sr-only">logged in as</span> <span class="ui-chip ui-chip--grape ui-hide-sm">{{ user_type }}</span></span>
                 </span>
             </div>
             <div id="session-actions">
@@ -277,31 +271,26 @@
         {% endif %}
 
         <!-- Hero -->
-        <section class="pt-hero" aria-labelledby="pt-hero-title">
+        <section class="ui-hero pt-hero" data-particles aria-labelledby="pt-hero-title">
             <div class="pt-hero__text">
-                <span class="pt-hero__eyebrow"><svg aria-hidden="true"><use href="#p-spark"/></svg>Member Portal</span>
-                <h1 id="pt-hero-title" class="pt-hero__title"><span data-greeting>Welcome back</span>, <span class="pt-hero__name">{{ username }}</span></h1>
+                <span class="ui-eyebrow"><svg aria-hidden="true"><use href="#p-spark"/></svg><span data-greeting>Welcome back</span></span>
+                <h1 id="pt-hero-title" class="ui-hero__title pt-hero__title">Hello, <span class="ui-gradient-text">{{ username }}</span></h1>
                 <p class="pt-hero__sub">Discover your next read, keep an eye on due dates and ask the library for the books you need.</p>
                 <div class="pt-hero__meta">
-                    <span class="pt-chip"><svg aria-hidden="true"><use href="#p-id"/></svg>Member #{{ member_id }}</span>
-                    <span class="pt-chip"><svg aria-hidden="true"><use href="#p-cap"/></svg>{{ user_type }}</span>
-                    <span class="pt-chip" data-pt-today hidden><svg aria-hidden="true"><use href="#p-cal"/></svg><span></span></span>
-                    <span class="pt-chip ui-hide-sm" data-pt-keys hidden>Press <kbd>?</kbd> for shortcuts</span>
+                    <span class="ui-chip ui-chip--ink"><svg aria-hidden="true"><use href="#p-id"/></svg>Member #{{ member_id }}</span>
+                    <span class="ui-chip ui-chip--grape"><svg aria-hidden="true"><use href="#p-cap"/></svg>{{ user_type }}</span>
+                    <span class="ui-chip ui-chip--lagoon" data-pt-today hidden><svg aria-hidden="true"><use href="#p-cal"/></svg><span></span></span>
+                    <span class="ui-chip ui-chip--sunny ui-hide-sm" data-pt-keys hidden>Press <kbd>?</kbd> for shortcuts</span>
                 </div>
             </div>
-            <svg class="pt-hero__art" viewBox="0 0 200 160" aria-hidden="true" focusable="false">
-                <circle cx="105" cy="82" r="72" fill="rgba(255,255,255,.08)"/>
-                <g class="pt-books">
-                    <rect class="pt-spine" x="38" y="42" width="26" height="94" rx="4" fill="#fbbf24"/>
-                    <rect class="pt-spine" x="68" y="28" width="22" height="108" rx="4" fill="#f472b6"/>
-                    <rect class="pt-spine" x="94" y="52" width="28" height="84" rx="4" fill="#a5b4fc"/>
-                    <rect x="130" y="40" width="20" height="98" rx="4" fill="#34d399" transform="rotate(12 140 138)"/>
-                    <path d="M43 58h16M43 64h16M73 46h12M99 68h18M99 74h18" stroke="rgba(30,27,75,.35)" stroke-width="3" stroke-linecap="round"/>
-                </g>
-                <rect x="24" y="136" width="150" height="6" rx="3" fill="rgba(255,255,255,.55)"/>
-                <path class="pt-twinkle" d="M172 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fde68a"/>
-                <path class="pt-twinkle pt-twinkle--2" d="M26 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fbcfe8"/>
-            </svg>
+            <div class="pt-mini ui-float-card" aria-hidden="true">
+                <div class="pt-mini__bar"><i></i><i></i><i></i></div>
+                <div class="pt-mini__cols">
+                    <div class="pt-mini__col ui-col--grape"><b></b><span></span><span></span><span></span></div>
+                    <div class="pt-mini__col ui-col--tangerine"><b></b><span></span></div>
+                    <div class="pt-mini__col ui-col--lagoon"><b></b><span></span><span></span></div>
+                </div>
+            </div>
         </section>
 
         <!-- Navigation Tabs -->
@@ -317,7 +306,7 @@
         {% if active_tab == 'search' %}
         <section class="portal-card" aria-labelledby="pt-h-search">
             <div class="pt-card__head">
-                <span class="pt-card__icon" aria-hidden="true"><svg><use href="#p-search"/></svg></span>
+                <span class="pt-card__icon ui-col--grape" aria-hidden="true"><svg><use href="#p-search"/></svg></span>
                 <div>
                     <h2 id="pt-h-search">Library Catalogue Search</h2>
                     <p class="pt-card__sub">
@@ -338,7 +327,7 @@
                 {% endif %}
             </form>
 
-            <div id="data" data-grid-name="Catalogue" data-pt-catalogue>
+            <div id="data" data-grid-name="Catalogue" data-pt-catalogue data-board-order="In Stock|Out of Stock" data-board-title="Title" data-board-fields="Author(s)|Year|ISBN">
                 <div id="col-names" style="grid-auto-columns: minmax(130px, 1fr);">
                     <div class="col-name">ISBN</div>
                     <div class="col-name" style="min-width: 200px;">Title</div>
@@ -383,7 +372,7 @@
         {% if active_tab == 'loans' %}
         <section class="portal-card" aria-labelledby="pt-h-loans">
             <div class="pt-card__head">
-                <span class="pt-card__icon pt-card__icon--info" aria-hidden="true"><svg><use href="#p-clock"/></svg></span>
+                <span class="pt-card__icon ui-col--ocean" aria-hidden="true"><svg><use href="#p-clock"/></svg></span>
                 <div>
                     <h2 id="pt-h-loans">My Active Loans and Borrowing History</h2>
                     <p class="pt-card__sub">
@@ -418,7 +407,7 @@
         </section>
 
         <section class="portal-card" aria-label="Loan records">
-            <div id="data" data-grid-name="My loans" data-pt-loans>
+            <div id="data" data-grid-name="My loans" data-pt-loans data-board="Status" data-board-order="Active|Overdue|Returned" data-board-title="Book Title" data-board-fields="Due Date|Return Date|Issue Date|Loan ID">
                 <div id="col-names" style="grid-auto-columns: minmax(130px, 1fr);">
                     <div class="col-name">Loan ID</div>
                     <div class="col-name">Copy ID</div>
@@ -470,7 +459,7 @@
         <!-- FR-18: Submit Book Request Form -->
         <section class="portal-card" aria-labelledby="pt-h-newreq">
             <div class="pt-card__head">
-                <span class="pt-card__icon pt-card__icon--accent" aria-hidden="true"><svg><use href="#p-request"/></svg></span>
+                <span class="pt-card__icon ui-col--tangerine" aria-hidden="true"><svg><use href="#p-request"/></svg></span>
                 <div>
                     <h2 id="pt-h-newreq">Submit a Book Request</h2>
                     <p class="pt-card__sub">
@@ -502,7 +491,7 @@
                     </div>
                 </form>
                 <aside class="pt-slip" aria-hidden="true" hidden>
-                    <div class="pt-slip__label">Request preview</div>
+                    <div class="pt-slip__label ui-eyebrow">Request preview</div>
                     <div class="pt-slip__book">
                         <span class="pt-cover pt-cover--lg"></span>
                         <div>
@@ -512,7 +501,7 @@
                     </div>
                     <div class="pt-slip__foot">
                         <span class="badge-pending">Pending</span>
-                        <span class="ui-pill ui-pill--primary" data-pt-slip="type"></span>
+                        <span class="ui-chip ui-chip--grape" data-pt-slip="type"></span>
                     </div>
                 </aside>
             </div>
@@ -521,7 +510,7 @@
         <!-- FR-19: My Requests Table -->
         <section class="portal-card" aria-labelledby="pt-h-myreq">
             <div class="pt-card__head">
-                <span class="pt-card__icon pt-card__icon--success" aria-hidden="true"><svg><use href="#p-list"/></svg></span>
+                <span class="pt-card__icon ui-col--lagoon" aria-hidden="true"><svg><use href="#p-list"/></svg></span>
                 <div>
                     <h2 id="pt-h-myreq">My Acquisition Requests</h2>
                     <p class="pt-card__sub">
@@ -529,7 +518,7 @@
                     </p>
                 </div>
             </div>
-            <div id="data" data-grid-name="My requests" data-pt-requests>
+            <div id="data" data-grid-name="My requests" data-pt-requests data-board-order="Pending|Acquired|Rejected" data-board-title="Book Title" data-board-fields="Author|Type|Request Date|Decision Note">
                 <div id="col-names" style="grid-auto-columns: minmax(140px, 1fr);">
                     <div class="col-name">Req ID</div>
                     <div class="col-name">Book Title</div>
@@ -588,18 +577,31 @@
         function all(sel, ctx) { return Array.prototype.slice.call((ctx || d).querySelectorAll(sel)); }
         function text(n) { return (n && n.textContent || '').replace(/\s+/g, ' ').trim(); }
         function safe(fn) { try { fn(); } catch (e) { if (window.console) console.warn('[portal]', e); } }
+        var IDS = ['grape', 'tangerine', 'lagoon', 'sunny', 'bubble', 'ocean'];
         function hue(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+        /* identity colour helper class for a text (stable per text) */
+        function idCls(s) { return 'ui-col--' + IDS[hue((s || '').toLowerCase()) % IDS.length]; }
+        function setId(n, s) { n.className = n.className.replace(/\s*ui-col--\w+/g, '') + ' ' + idCls(s); }
         function paintCover(c, title) {
             title = (title || '').trim();
             c.setAttribute('data-l', title ? title.charAt(0).toUpperCase() : '?');
-            c.style.setProperty('--h', title ? hue(title.toLowerCase()) : 245);
+            setId(c, title || '?');
         }
         function store(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
         function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
 
-        /* book covers: letter + colour from the title */
+        /* book covers: letter + identity colour from the title; subject tags coloured by subject */
         safe(function () {
             all('.pt-book').forEach(function (b) { paintCover(b.querySelector('.pt-cover'), text(b.querySelector('.pt-book__title'))); });
+            all('.pt-tag').forEach(function (t) { if (text(t)) setId(t, text(t)); });
+        });
+
+        /* the portal opens its lists as boards (cards) until the member picks Table; same key ui.js uses */
+        safe(function () {
+            ['catalogue', 'my-loans', 'my-requests'].forEach(function (g) {
+                var k = 'sau-view:' + location.pathname + ':' + g;
+                if (localStorage.getItem(k) === null) localStorage.setItem(k, 'board');
+            });
         });
 
         /* hero: today's date */
@@ -714,6 +716,57 @@
             var UI = window.UI;
             if (UI) safe(function () { var k = d.querySelector('[data-pt-keys]'); if (k) k.hidden = false; });
 
+            /* board cards (drawn by ui.js from the rows): add a cover and chips copied from the row. Read-only. */
+            function chip(cls, label) { var c = d.createElement('span'); c.className = 'ui-chip ' + cls; c.textContent = label; return c; }
+            var DECOR = {
+                catalogue: function (c, r) {
+                    var subj = text(r.children[3]), avail = text(r.children[6]), total = text(r.children[5]);
+                    setId(c, subj || '?'); /* card spine = subject colour */
+                    var box = d.createElement('div'); box.className = 'ui-bcard__chips';
+                    if (subj && subj !== 'None') { var sc = chip('', subj); setId(sc, subj); sc.className = sc.className.replace('ui-col--', 'ui-chip--'); box.appendChild(sc); }
+                    box.appendChild(chip(+avail > 0 ? 'ui-chip--success' : 'ui-chip--danger', avail + ' of ' + total + ' on the shelf'));
+                    return box;
+                },
+                loans: function (c, r) {
+                    var box = d.createElement('div'); box.className = 'ui-bcard__chips';
+                    var due = r.querySelector('.pt-due[data-due]');
+                    if (due) box.appendChild(chip('ui-chip--' + (due.getAttribute('data-tone') || 'info'), due.getAttribute('data-due')));
+                    var fine = text(r.children[6]);
+                    if (/[1-9]/.test(fine)) box.appendChild(chip('ui-chip--danger', 'Fine ' + fine));
+                    if (r.classList.contains('pt-row--returned')) c.classList.add('pt-bcard--returned');
+                    return box.children.length ? box : null;
+                },
+                requests: function (c, r) {
+                    var st = r.children[5].firstElementChild, box = d.createElement('div'); box.className = 'ui-bcard__chips';
+                    box.appendChild(st ? st.cloneNode(true) : chip('ui-chip--ink', text(r.children[5])));
+                    return box;
+                }
+            };
+            function decorate(kind, board) {
+                all('.ui-bcard', board).forEach(function (c) {
+                    var r = c.__uiRow; if (!r || c.__pt) return; c.__pt = true;
+                    var cov = r.querySelector('.pt-cover'), top = c.querySelector('.ui-bcard__top');
+                    if (cov && top) top.insertBefore(cov.cloneNode(true), top.firstChild);
+                    var extra = DECOR[kind](c, r), fields = c.querySelector('.ui-bcard__fields');
+                    if (extra) c.insertBefore(extra, fields ? fields.nextSibling : c.querySelector('.ui-bcard__actions'));
+                });
+            }
+            ['catalogue', 'loans', 'requests'].forEach(function (kind) {
+                safe(function () {
+                    var g = d.querySelector('[data-pt-' + kind + ']'), wrap = g && g.closest('.ui-grid'), board = wrap && wrap.querySelector('.ui-board');
+                    if (!board) return;
+                    wrap.classList.add('pt-board', 'pt-board--' + kind);
+                    decorate(kind, board);
+                    if (window.MutationObserver) new MutationObserver(function () { safe(function () { decorate(kind, board); }); }).observe(board, { childList: true, subtree: true });
+                });
+            });
+            /* the thing to point at: the row's card when the board is showing, else the row */
+            function shown(r) {
+                var wrap = r.closest('.ui-grid');
+                if (!wrap || !wrap.classList.contains('is-board')) return r;
+                return all('.ui-bcard', wrap).filter(function (c) { return c.__uiRow === r; })[0] || r;
+            }
+
             /* catalogue: subject quick-filters + "surprise me" */
             safe(function () {
                 var grid = d.querySelector('[data-pt-catalogue]'); if (!grid) return;
@@ -728,7 +781,7 @@
                 if (subjects.length > 1) {
                     var lab = d.createElement('span'); lab.className = 'pt-chips__label'; lab.textContent = 'Subjects'; bar.appendChild(lab);
                     subjects.forEach(function (s) {
-                        var b = d.createElement('button'); b.type = 'button'; b.className = 'pt-chip-btn'; b.setAttribute('aria-pressed', 'false');
+                        var b = d.createElement('button'); b.type = 'button'; b.className = 'pt-chip-btn'; setId(b, s); b.setAttribute('aria-pressed', 'false');
                         b.appendChild(d.createTextNode(s + ' ')); var sm = d.createElement('small'); sm.textContent = count[s]; b.appendChild(sm);
                         b.addEventListener('click', function () {
                             var on = b.getAttribute('aria-pressed') !== 'true';
@@ -750,9 +803,9 @@
                     sur.addEventListener('click', function () {
                         var pool = inStock.filter(function (r) { return !r.classList.contains('is-hidden'); });
                         if (!pool.length) { UI.toast('No in-stock books match this filter. Clear it and try again.', 'info'); return; }
-                        var r = pool[Math.floor(Math.random() * pool.length)];
-                        r.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-                        r.classList.remove('pt-flash'); void r.offsetWidth; r.classList.add('pt-flash');
+                        var r = pool[Math.floor(Math.random() * pool.length)], t = shown(r);
+                        t.scrollIntoView({ block: 'center', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+                        t.classList.remove('pt-flash'); void t.offsetWidth; t.classList.add('pt-flash');
                         var n = text(r.children[6]);
                         UI.toast('How about “' + text(r.querySelector('.pt-book__title')) + '”? ' + n + (n === '1' ? ' copy' : ' copies') + ' on the shelf.', 'info');
                     });
@@ -767,10 +820,11 @@
                 var grid = d.querySelector('[data-pt-requests]'); if (!just || !grid || !UI) return;
                 var first = grid.querySelector('.row');
                 if (!first || text(first.querySelector('.pt-book__title')) !== just) return;
-                first.classList.add('pt-flash');
                 UI.toast('Request for “' + just + '” submitted. Track its status below.', 'success');
-                setTimeout(function () {
-                    var r = first.getBoundingClientRect();
+                setTimeout(function () { /* after ui.js redraws a saved board view */
+                    var target = shown(first);
+                    target.classList.add('pt-flash');
+                    var r = target.getBoundingClientRect();
                     if (r.top < window.innerHeight && r.bottom > 0) UI.confetti({ x: r.left + Math.min(r.width, 400) / 2, y: r.top + r.height / 2 });
                 }, 300);
             });

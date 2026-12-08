@@ -20,10 +20,10 @@
         <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
     </defs></svg>
 
-    <div class="ui-page-head ui-enter">
+    <div class="ui-page-head ui-col--tangerine ui-enter">
         <div>
             <div class="ui-eyebrow"><svg class="ui-icon" aria-hidden="true"><use href="#i-swap"/></svg>Circulation</div>
-            <h1 class="ui-page-head__title">Book Circulation &amp; Borrowing</h1>
+            <h1 class="ui-page-head__title">Book <span class="ui-gradient-text">Circulation</span> &amp; Borrowing</h1>
             <p class="ui-page-head__sub">Every loan, newest first. Overdue loans are flagged in red; return a copy in one click.</p>
         </div>
         <div class="ui-page-head__actions">
@@ -37,7 +37,7 @@
         </div>
     {% endif %}
 
-    <div id="data" data-grid-name="Borrowed books">
+    <div id="data" data-grid-name="Borrowed books" data-board-fields="Copy ID|Member ID|Due Date|Return Date|Fine Amount">
         <div id="col-names">
             {% for col in cols %}
                 <div class="col-name">{{ col }}</div>
